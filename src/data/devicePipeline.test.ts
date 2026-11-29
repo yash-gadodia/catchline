@@ -66,7 +66,7 @@ import { queueLiftSync } from './liftOutbox';
 import { writeFreeUsed } from './freeLifts';
 import { useUsage } from '../features/paywall/usageStore';
 import { ClipTooLongError, prepareClip } from './prepare';
-import { keepClip, saveLocalLift } from './localLifts';
+import { keepClip, readLocalAnalysis, saveLocalLift } from './localLifts';
 import { discardPrepared } from './prepare';
 import { track } from '../lib/analytics';
 import { randomUUID } from 'expo-crypto';
@@ -115,7 +115,7 @@ describe('startDeviceLift, the happy path', () => {
     await startDeviceLift(SUB);
     expect(prepareClip).toHaveBeenCalledTimes(1);
     expect(mockAnalyse).toHaveBeenCalledWith('file:///clip.mov.mp4', 'snatch', undefined, { title: 'Tracking your lift', subtitle: 'Keeps working in the background.', from: 0, to: 0.8 });
-    expect(mockTrace).toHaveBeenCalledWith({ traceVersion: 1, frames: [] }, 'snatch', { analysisId: 'lift-1', assetPrefix: 'lift-1' });
+    expect(mockTrace).toHaveBeenCalledWith({ traceVersion: 1, frames: [] }, 'snatch', { analysisId: 'lift-1', assetPrefix: 'lift-1', fps: 30 });
     expect(saveLocalLift).toHaveBeenCalledWith('lift-1', expect.objectContaining({ id: 'lift-1', movement: 'snatch', loadKg: 70 }), 'file:///cache/pose-coreml/trace.json.gz', {}, null);
     expect(keepClip).toHaveBeenCalledWith('lift-1', 'file:///clip.mov.mp4');
     expect(queueLiftSync).toHaveBeenCalledWith({
@@ -169,17 +169,17 @@ describe('startDeviceLift, the happy path', () => {
     await startDeviceLift({ ...SUB, plateMark: { x: 0.5, y: 0.6, r: 0.1 } });
     expect(track).toHaveBeenCalledWith('track_started', { source: 'camera', mark: 'made' });
     expect(track).toHaveBeenCalledWith('track_completed', { seconds: 0, frames: snatchMock.video.frameCount, has_bar_path: true, mark: 'made' });
-    expect(mockPlan.mock.calls.at(-1)?.[2]).toEqual({ analysisId: expect.any(String), assetPrefix: expect.any(String), plateMark: { frame: 0, x: 0.5, y: 0.6, r: 0.1 } });
+    expect(mockPlan.mock.calls.at(-1)?.[2]).toEqual({ analysisId: expect.any(String), assetPrefix: expect.any(String), fps: 30, plateMark: { frame: 0, x: 0.5, y: 0.6, r: 0.1 } });
   });
 
   it('tells the tracker the lifter skipped the plate check ("My lift has no barbell")', async () => {
     await startDeviceLift({ ...SUB, plateSkipped: true });
-    expect(mockPlan.mock.calls.at(-1)?.[2]).toEqual({ analysisId: expect.any(String), assetPrefix: expect.any(String), plateSkipped: true });
+    expect(mockPlan.mock.calls.at(-1)?.[2]).toEqual({ analysisId: expect.any(String), assetPrefix: expect.any(String), fps: 30, plateSkipped: true });
   });
 
   it('starts from the frame the plate was checked on when that was later than the first', async () => {
     await startDeviceLift({ ...SUB, plateMark: { x: 0.5, y: 0.6, r: 0.1, atS: 0.5 } });
-    expect(mockPlan.mock.calls.at(-1)?.[2]).toEqual({ analysisId: expect.any(String), assetPrefix: expect.any(String), plateMark: { frame: 15, x: 0.5, y: 0.6, r: 0.1 } });
+    expect(mockPlan.mock.calls.at(-1)?.[2]).toEqual({ analysisId: expect.any(String), assetPrefix: expect.any(String), fps: 30, plateMark: { frame: 15, x: 0.5, y: 0.6, r: 0.1 } });
   });
 
   it('sends why there was no cue for a partial result', async () => {
@@ -468,6 +468,12 @@ describe('readTrace', () => {
 describe('retrackLift, tracking a lift again from an adjusted plate', () => {
   const MARK = { frame: 12, x: 0.4, y: 0.8, r: 0.1 };
 
+  it("hands the tracker the stored lift's frame rate, for a clip whose own reads as 600", async () => {
+    jest.mocked(readLocalAnalysis).mockResolvedValueOnce({ loadKg: 82.5, video: { fps: 60 } } as never);
+    await retrackLift('lift-9', 'snatch', MARK);
+    expect(mockTrace).toHaveBeenCalledWith({ traceVersion: 1, frames: [] }, 'snatch', { analysisId: 'lift-9', assetPrefix: 'lift-9', fps: 60, plateMark: MARK });
+  });
+
   it('tracks the kept clip from the mark and replaces the lift, without preparing, counting or syncing again', async () => {
     await retrackLift('lift-9', 'snatch', MARK);
     expect(prepareClip).not.toHaveBeenCalled();
@@ -560,7 +566,7 @@ describe('a lift the app is killed in the middle of (#250)', () => {
     expect(prepareClip).toHaveBeenCalledTimes(1);
     expect(mockAnalyse).toHaveBeenCalledTimes(2);
     expect(mockAnalyse).toHaveBeenLastCalledWith('file:///clip.mov.mp4', 'snatch', undefined, FIRST_PASS);
-    expect(mockPlan.mock.calls.at(-1)?.[2]).toEqual({ analysisId: 'lift-1', assetPrefix: 'lift-1', plateMark: { frame: 15, x: 0.5, y: 0.6, r: 0.1 } });
+    expect(mockPlan.mock.calls.at(-1)?.[2]).toEqual({ analysisId: 'lift-1', assetPrefix: 'lift-1', fps: 30, plateMark: { frame: 15, x: 0.5, y: 0.6, r: 0.1 } });
     expect(keepClip).toHaveBeenCalledWith('lift-1', 'file:///clip.mov.mp4');
     expect(usePipeline.getState().job).toMatchObject({ liftId: 'lift-1', status: 'done' });
     expect(pending.usePendingLifts.getState().items).toEqual([]);

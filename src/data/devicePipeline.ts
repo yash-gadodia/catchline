@@ -380,7 +380,7 @@ async function runRetrack(liftId: string, uri: string, movement: Movement, plate
   activateKeepAwakeAsync(KEEP_AWAKE_TAG).catch(() => undefined);
   try {
     const before = await readLocalAnalysis(liftId);
-    const loop = await analyseLoop(uri, movement, liftId, (stage, fraction) => patch({ stage, fraction }), () => cancelledRun === liftId, plateMark, false, before?.video.fps);
+    const loop = await analyseLoop(uri, movement, liftId, (stage, fraction) => patch({ stage, fraction }), () => cancelledRun === liftId, plateMark, false, before?.video?.fps);
     const parsed = parseAnalysis(loop.analysis);
     const analysis: Analysis = { ...parsed, id: liftId, movement, ...(before?.loadKg != null ? { loadKg: before.loadKg } : {}) };
     if (analysis.failure) {
