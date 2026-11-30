@@ -3,7 +3,7 @@ import { snatchMock } from '../analysis/fixtures';
 import type { Analysis } from '../analysis/types';
 import type { ClipSubmission } from '../features/capture/submit';
 import { usePipeline, startLift } from './pipeline';
-import { analyseLoop, cancelDeviceLift, deviceLiftInFlight, failureReason, holdDeviceLift, nativeCode, readTrace, resumeDeviceLifts, retrackLift, startDeviceLift, sweepClipCacheAtLaunch, toNativePlan, trackHeldLifts } from './devicePipeline';
+import { MAX_STARTS, analyseLoop, cancelDeviceLift, deviceLiftInFlight, failureReason, holdDeviceLift, nativeCode, readTrace, resumeDeviceLifts, retrackLift, startDeviceLift, sweepClipCacheAtLaunch, toNativePlan, trackHeldLifts } from './devicePipeline';
 import { STARTER_FREE, weekKey } from '../features/paywall/entitlements';
 import { strFromU8 } from 'fflate';
 import { AppState } from 'react-native';
@@ -527,7 +527,7 @@ describe('a lift the app is killed in the middle of (#250)', () => {
     mockAnalyse.mockReturnValueOnce(pass.promise);
     const done = startDeviceLift(MARKED);
     await flush();
-    expect(usePendingLifts.getState().items).toEqual([{ liftId: 'lift-1', sub: MARKED, at: expect.any(String), prepared: { uri: 'file:///clip.mov.mp4', fps: 30 } }]);
+    expect(usePendingLifts.getState().items).toEqual([{ liftId: 'lift-1', sub: MARKED, at: expect.any(String), starts: 1, prepared: { uri: 'file:///clip.mov.mp4', fps: 30 } }]);
     expect(JSON.parse((await AsyncStorage.getItem('catchline-pending-lifts')) ?? '{}').state.items[0].prepared).toEqual({ uri: 'file:///clip.mov.mp4', fps: 30 });
     pass.resolve(PASS);
     await done;
@@ -570,9 +570,25 @@ describe('a lift the app is killed in the middle of (#250)', () => {
     expect(keepClip).toHaveBeenCalledWith('lift-1', 'file:///clip.mov.mp4');
     expect(usePipeline.getState().job).toMatchObject({ liftId: 'lift-1', status: 'done' });
     expect(pending.usePendingLifts.getState().items).toEqual([]);
+    expect(track).toHaveBeenCalledWith('track_started', { source: 'camera', mark: 'made', resumed: 1 });
 
     killed.reject(new Error('cancelled'));
     await before;
+  });
+
+  it('is given up on once it has started three times, with the failure sent, and the lift behind it is tracked', async () => {
+    usePendingLifts.getState().add({ liftId: 'dead', sub: MARKED, at: '2026-11-30T00:00:00.000Z', starts: MAX_STARTS });
+    usePendingLifts.getState().add({ liftId: 'next', sub: SUB, at: '2026-11-30T00:00:01.000Z' });
+
+    expect(await resumeDeviceLifts()).toBe('dead');
+    await deviceLiftInFlight()?.done;
+
+    expect(track).toHaveBeenCalledWith('analysis_failed', { movement: MARKED.movement, code: 'gave_up', starts: 3 });
+    expect(mockAnalyse).toHaveBeenCalledTimes(1);
+    expect(usePipeline.getState().job).toMatchObject({ liftId: 'next', status: 'done' });
+    expect(usePendingLifts.getState().items).toEqual([]);
+    // told once: the next time the app comes to the front there is nothing to say
+    expect(await resumeDeviceLifts()).toBeNull();
   });
 });
 

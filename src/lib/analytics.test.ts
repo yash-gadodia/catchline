@@ -181,7 +181,7 @@ describe('analytics — release tags and global errors', () => {
   });
   afterEach(() => ErrorUtils.setGlobalHandler(original));
 
-  it('tags every event with the app version, the OTA update and its channel', async () => {
+  it('tags every event with the app version, the OTA update and its channel, the iPhone and its iOS', async () => {
     const { init: initFn, track: trackFn } = require('./analytics');
     initFn();
     trackFn(EVENTS.APP_OPEN);
@@ -191,6 +191,8 @@ describe('analytics — release tags and global errors', () => {
       update_id: 'update-42',
       runtime_version: '3.0',
       channel: 'production',
+      device: 'mock',
+      os: 'mock',
       distinct_id: 'stored-anon-id',
     });
   });

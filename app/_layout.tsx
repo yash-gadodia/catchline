@@ -148,11 +148,16 @@ export default function RootLayout() {
   // A lift the app was killed in the middle of is tracked again from where it was saved (#250).
   // The installed version is checked against feature_flags' minimum and recommended versions.
   useEffect(() => {
-    void resumeDeviceLifts();
+    // one that ended the app every time it was tracked is given up on, and says so
+    const resume = () =>
+      void resumeDeviceLifts()
+        .then((gaveUp) => gaveUp && router.push({ pathname: '/failure/[id]', params: { id: gaveUp, reason: 'clip_unreadable' } }))
+        .catch(() => undefined);
+    resume();
     void checkForUpdate();
     const sub = AppState.addEventListener('change', (s) => {
       if (s !== 'active') return;
-      void resumeDeviceLifts();
+      resume();
       void checkForUpdate();
     });
     return () => sub.remove();
