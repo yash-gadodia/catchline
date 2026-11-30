@@ -39,6 +39,8 @@ import { t } from '../i18n';
 // could not measure (plates, keyframes) until nothing is missing. Pose is cached per
 // clip on the native side, so the repeat passes are cheap.
 export const MAX_PASSES = 3;
+// A lift is started this many times at most: once, and twice more after the app was killed in the middle of it.
+export const MAX_STARTS = 3;
 const KEEP_AWAKE_TAG = 'catchline-analyse';
 
 // The native side never raises a lift-failure code (those come inside the Analysis from
@@ -237,11 +239,23 @@ export function trackHeldLifts(now: Date = new Date()): boolean {
   return released;
 }
 
-// Starts the oldest lift waiting when none is tracking.
+let gaveUp: string | null = null;
+
+// Starts the oldest lift waiting when none is tracking. One that already ended the app MAX_STARTS times is dropped
+// with its failure sent (30-11-2026: two lifters' apps died on the same clip at every launch, and nothing said so);
+// its clip stays, so the failure screen can offer to send it to us.
 function pumpDeviceLifts(): void {
   if (running) return;
   const next = usePendingLifts.getState().items.find((i) => !i.held);
   if (!next) return;
+  if ((next.starts ?? 0) >= MAX_STARTS) {
+    usePendingLifts.getState().remove(next.liftId);
+    track(EVENTS.ANALYSIS_FAILED, { movement: next.sub.movement, code: 'gave_up', starts: next.starts ?? 0 });
+    gaveUp = next.liftId;
+    ends.get(next.liftId)?.();
+    ends.delete(next.liftId);
+    return pumpDeviceLifts();
+  }
   const liftId = next.liftId;
   const done = runDeviceLift(next).finally(() => {
     usePendingLifts.getState().remove(liftId);
@@ -268,9 +282,13 @@ export async function sweepClipCacheAtLaunch(): Promise<void> {
   if (usePendingLifts.getState().items.length === 0) sweepClipCache();
 }
 
-export async function resumeDeviceLifts(): Promise<void> {
+// Resolves to the id of a lift given up on just now, for the caller to show its failure, else null.
+export async function resumeDeviceLifts(): Promise<string | null> {
   await Promise.all([whenHydrated(usePendingLifts), whenHydrated(useUsage)]);
   trackHeldLifts();
+  const id = gaveUp;
+  gaveUp = null;
+  return id;
 }
 
 async function runDeviceLift(item: PendingLift): Promise<void> {
@@ -300,7 +318,9 @@ async function runDeviceLift(item: PendingLift): Promise<void> {
   // the plate found on one frame and checked by the lifter (4.0.3 on): taken or adjusted, skipped, or never asked
   // for (4.0.2: the tracker finds the plate itself, and a mark comes only from adjusting it afterwards)
   const mark = sub.plateMark ? 'made' : findPlateSupported() ? 'skipped' : 'not_asked';
-  track(EVENTS.TRACK_STARTED, { source: sub.source, mark });
+  const starts = (item.starts ?? 0) + 1;
+  usePendingLifts.getState().update(liftId, { starts });
+  track(EVENTS.TRACK_STARTED, { source: sub.source, mark, ...(starts > 1 ? { resumed: starts - 1 } : {}) });
   let prepared: string | null = null;
   activateKeepAwakeAsync(KEEP_AWAKE_TAG).catch(() => undefined);
   try {

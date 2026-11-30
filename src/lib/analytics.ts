@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
+import * as Device from 'expo-device';
 import * as Updates from 'expo-updates';
 
 export const EVENTS = {
@@ -153,9 +154,11 @@ export function init(): void {
 }
 
 // Which binary and which OTA an event came from, so a crash maps to the update that shipped it
-// and the rollback decision has data.
+// and the rollback decision has data; and which iPhone and iOS, so "it fails for a few" can be read as "on which".
 function release(): Props {
   return {
+    device: Device.modelId ?? Device.modelName ?? 'unknown',
+    os: Device.osVersion ?? 'unknown',
     $app_version: Constants.expoConfig?.version ?? 'unknown',
     update_id: Updates.updateId ?? 'embedded',
     runtime_version: Updates.runtimeVersion ?? 'unknown',
