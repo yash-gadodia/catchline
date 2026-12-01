@@ -66,7 +66,7 @@ export function useCameraPermission(): CameraPermission {
       return next.granted ? 'granted' : next.status === 'denied' ? 'denied' : 'undetermined';
     },
     openSettings: () => {
-      Linking.openSettings();
+      Linking.openSettings().catch(() => undefined);
     },
   };
 }

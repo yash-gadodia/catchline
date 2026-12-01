@@ -1,5 +1,5 @@
 import { useCallback, useState, type ReactNode } from 'react';
-import { Image, Linking, Pressable, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
+import { Image, Pressable, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
 import Text from '../../components/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Btn from '../../components/Btn';
@@ -8,7 +8,7 @@ import { display, type } from '../../design/typography';
 import { success as hapticSuccess } from '../../lib/haptics';
 import type { PurchaseStatus } from '../purchases/usePurchases';
 import { t } from '../../i18n';
-import { PRIVACY_URL, TERMS_URL } from '../../lib/links';
+import { PRIVACY_URL, TERMS_URL, openLink } from '../../lib/links';
 import type { StorePlatform } from './entitlements';
 import { failedBody, failedTitle, purchasingLine, purchasingTitle, successBody } from './copy';
 import type { Plan } from './products';
@@ -64,11 +64,11 @@ export function Body({ children, color = colors.text2 }: { children: string; col
 export function LegalLinks() {
   return (
     <Text style={{ color: colors.text2, ...type.small, textAlign: 'center' }}>
-      <Text onPress={() => Linking.openURL(TERMS_URL)} accessibilityRole="link" testID="link-terms">
+      <Text onPress={() => openLink(TERMS_URL)} accessibilityRole="link" testID="link-terms">
         {t('paywall.terms')}
       </Text>
       {' · '}
-      <Text onPress={() => Linking.openURL(PRIVACY_URL)} accessibilityRole="link" testID="link-privacy">
+      <Text onPress={() => openLink(PRIVACY_URL)} accessibilityRole="link" testID="link-privacy">
         {t('paywall.privacy')}
       </Text>
     </Text>

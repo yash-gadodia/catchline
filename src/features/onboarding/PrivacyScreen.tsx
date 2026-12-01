@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { Linking, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import Text from '../../components/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, space } from '../../design/tokens';
 import { type } from '../../design/typography';
-import { PRIVACY_URL, TERMS_URL } from '../../lib/links';
+import { PRIVACY_URL, TERMS_URL, openLink } from '../../lib/links';
 import { Checkbox, GateBtn, Title } from './ui';
 import { t } from '../../i18n';
 
@@ -39,11 +39,11 @@ export default function PrivacyScreen({ onContinue }: { onContinue: () => void }
           {t('onboarding.privacy.continue')}
         </GateBtn>
         <Text style={{ color: colors.text2, ...type.readout, textAlign: 'center' }}>
-          <Text style={{ color: colors.text2 }} onPress={() => Linking.openURL(PRIVACY_URL)} accessibilityRole="link" testID="link-privacy">
+          <Text style={{ color: colors.text2 }} onPress={() => openLink(PRIVACY_URL)} accessibilityRole="link" testID="link-privacy">
             {t('onboarding.privacy.policy')}
           </Text>
           {' · '}
-          <Text style={{ color: colors.text2 }} onPress={() => Linking.openURL(TERMS_URL)} accessibilityRole="link" testID="link-terms">
+          <Text style={{ color: colors.text2 }} onPress={() => openLink(TERMS_URL)} accessibilityRole="link" testID="link-terms">
             {t('onboarding.privacy.terms')}
           </Text>
         </Text>

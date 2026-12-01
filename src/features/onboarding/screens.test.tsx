@@ -6,6 +6,7 @@ import GuideScreen, { guideLines } from './GuideScreen';
 import PrivacyScreen from './PrivacyScreen';
 import WelcomeScreen from './WelcomeScreen';
 import { SAMPLE_ANALYSIS, SAMPLE_CLIP } from './sample';
+import { openLink } from '../../lib/links';
 
 const press = async (el: Parameters<typeof fireEvent.press>[0]) => {
   await act(async () => {
@@ -54,6 +55,12 @@ describe('Welcome', () => {
     expect(open).toHaveBeenLastCalledWith('https://yash-gadodia.github.io/catchline/legal/terms.html');
     await press(screen.getByTestId('link-privacy'));
     expect(open).toHaveBeenLastCalledWith('https://yash-gadodia.github.io/catchline/legal/privacy.html');
+    open.mockRestore();
+  });
+
+  it('a link the phone cannot open does nothing, with no error left unhandled', async () => {
+    const open = jest.spyOn(Linking, 'openURL').mockRejectedValue(new Error('Unable to open URL'));
+    await expect(openLink('https://yash-gadodia.github.io/catchline/legal/terms.html')).resolves.toBeUndefined();
     open.mockRestore();
   });
 });
