@@ -21,6 +21,6 @@ Read CLAUDE.md and follow all rules in `.claude/rules/testing.md`.
 3. A test must be able to catch a real regression — not just confirm "it runs without crashing".
 
 ## Constraints
-- Stack: **jest + jest-expo + @testing-library/react-native** (v14, async `render`) for JS/TS; **pgTAP** (`supabase test db`) for SQL/RLS. Run `npm test`; `npm run typecheck`; `npx expo export -p ios` to catch crashes across all routes.
+- Stack: **jest + jest-expo + @testing-library/react-native** (v14, async `render`) for JS/TS; **pgTAP** (`supabase test db`) for SQL/RLS. Run `npm run qa` (typecheck, the `scripts/check-*.ts` guards, jest, pytest, deno test, `expo export -p ios`).
 - NEVER ship `expect(<Component/>).toBeTruthy()` — it's always-true and tests nothing; render + assert real behavior. Global jest mocks live in `jest-setup.ts`.
 - pgTAP suites must stay hermetic and keep the reveal-gate enforcement assertions green.

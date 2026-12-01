@@ -12,7 +12,7 @@ Run the self-fixing UI loop from `.claude/rules/self-improvement.md` on whatever
 4. **Compare against the design source**: `~/dev/liftcheck-research/design/` (`Catchline Design System.dc.html`, `Catchline 02`..`09`) — spacing, typography, color, alignment, animation.
 5. Mismatch → adjust → back to step 2. Match → done. Show the user the final screenshot.
 
-If no simulator is running, get one up first (see `.claude/skills/preview/SKILL.md`: boot sim, Metro running, launch `com.yashgadodia.parallax`).
+If no simulator is running, get one up first (see `.claude/skills/design-review/SKILL.md` section 1: its own simulator by UDID, Metro running, launch `com.yashgadodia.parallax`).
 
 ## React Native fidelity traps (see `.claude/rules/frontend.md` for the full list)
 

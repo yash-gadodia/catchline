@@ -21,4 +21,4 @@ Native modules are mocked there so screens render in jest: `react-native-reanima
 - Run against a clean DB: `supabase db reset && supabase test db`. A "FAIL" right after agent psql work is usually dirty state — reset first.
 
 ## Verify before "done"
-`npm test` (green, **pristine** output — warnings are findings) + `npm run typecheck` (0, no new `any`) + `npx expo export -p ios` (bundles all routes). Don't claim passing without showing the run.
+`npm run qa` green (typecheck with no new `any`, every `scripts/check-*.ts`, jest with **pristine** output — warnings are findings — pytest, deno test, `expo export -p ios`). Don't claim passing without showing the run.
