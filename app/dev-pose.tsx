@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView } from 'react-native';
+import { ScrollView } from 'react-native';
+import { Pressable } from '../src/components/Pressable';
 import Text from '../src/components/Text';
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';

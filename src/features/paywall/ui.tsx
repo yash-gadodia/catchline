@@ -1,5 +1,6 @@
 import { useCallback, useState, type ReactNode } from 'react';
-import { Image, Pressable, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
+import { Image, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
+import { Pressable } from '../../components/Pressable';
 import Text from '../../components/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Btn from '../../components/Btn';

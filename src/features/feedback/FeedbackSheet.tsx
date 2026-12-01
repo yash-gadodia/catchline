@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Keyboard, Platform, TextInput, View } from 'react-native';
+import { Keyboard, Platform, View } from 'react-native';
+import { TextInput } from '../../components/TextInput';
 import { usePathname } from 'expo-router';
 import Btn from '../../components/Btn';
 import Sheet from '../../components/Sheet';

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ScrollView, Share, TextInput, View } from 'react-native';
+import { ScrollView, Share, View } from 'react-native';
+import { TextInput } from '../../components/TextInput';
 import Text from '../../components/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Btn from '../../components/Btn';
@@ -148,7 +149,7 @@ export default function InviteScreen({
         ) : loadFailed ? (
           <View style={{ gap: space.s3 }}>
             <Text style={{ color: colors.text2, ...type.callout }} testID="invite-load-failed">{t('invite.err.generic')}</Text>
-            <Btn kind="secondary" compact onPress={() => void load()}>{t('common.launch.retry')}</Btn>
+            <Btn kind="secondary" compact onPress={() => void load()} testID="invite-retry">{t('common.launch.retry')}</Btn>
           </View>
         ) : null}
 

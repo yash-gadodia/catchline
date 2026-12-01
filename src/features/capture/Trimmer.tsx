@@ -1,5 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { PanResponder, Pressable, View } from 'react-native';
+import { PanResponder, View } from 'react-native';
+import { Pressable } from '../../components/Pressable';
 import Text from '../../components/Text';
 import { Image } from 'expo-image';
 import { colors, space } from '../../design/tokens';
@@ -8,6 +9,7 @@ import { lightTick } from '../../lib/haptics';
 import type { Thumb } from './ClipPlayer';
 import { atLimit, clampToTrim, moveHandle, NUDGE_S, nudgeHandle, playheadAt, slideTrim, timeToX, trimClock, trimLength, xToTime, type Trim } from './trim';
 import { t } from '../../i18n';
+import { gesture } from '../../lib/analytics';
 
 type Handle = 'start' | 'end';
 
@@ -57,7 +59,10 @@ export default function Trimmer({
         l.onChange(next);
         l.onDrag?.(handle, next[handle]);
       },
-      onPanResponderRelease: () => latest.current.onDrag?.(null, 0),
+      onPanResponderRelease: () => {
+        gesture(`trim-${handle}`);
+        latest.current.onDrag?.(null, 0);
+      },
       onPanResponderTerminate: () => latest.current.onDrag?.(null, 0),
     });
   };

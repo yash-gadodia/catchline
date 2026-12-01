@@ -1,5 +1,6 @@
 import { useEffect, useReducer, useRef } from 'react';
-import { Image, Pressable, View, useWindowDimensions } from 'react-native';
+import { Image, View, useWindowDimensions } from 'react-native';
+import { Pressable } from '../../components/Pressable';
 import Text from '../../components/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';

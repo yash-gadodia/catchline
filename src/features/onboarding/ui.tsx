@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable } from '../../components/Pressable';
 import Text from '../../components/Text';
 import Btn from '../../components/Btn';
 import { colors, shade, shape, space, stroke } from '../../design/tokens';

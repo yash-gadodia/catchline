@@ -1,5 +1,7 @@
 import { useState, type ReactNode } from 'react';
-import { Platform, Pressable, ScrollView, Share, TextInput, View } from 'react-native';
+import { Platform, ScrollView, Share, View } from 'react-native';
+import { TextInput } from '../../components/TextInput';
+import { Pressable } from '../../components/Pressable';
 import Text from '../../components/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { File, Paths } from 'expo-file-system';

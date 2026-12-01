@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { PanResponder, Pressable, View, useWindowDimensions } from 'react-native';
+import { PanResponder, View, useWindowDimensions } from 'react-native';
+import { Pressable } from '../../components/Pressable';
 import Text from '../../components/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useVideoPlayer, VideoView, type VideoPlayer } from 'expo-video';
@@ -15,6 +16,7 @@ import FadeRow from './FadeRow';
 import TrackOverlay from './TrackOverlay';
 import { barSpeed, speedStats } from './speed';
 import { frameAt, liftRange, timeOf } from './tracker';
+import { gesture } from '../../lib/analytics';
 
 export type ComparedLift = { analysis: Analysis; body: Body | null; clipUri: string; title: string };
 
@@ -140,6 +142,7 @@ export default function CompareScreen({
       onMoveShouldSetPanResponder: () => true,
       onPanResponderGrant: (e) => scrub.current.seek((e.nativeEvent.pageX / scrub.current.width) * scrub.current.total),
       onPanResponderMove: (e) => scrub.current.seek((e.nativeEvent.pageX / scrub.current.width) * scrub.current.total),
+      onPanResponderRelease: () => gesture('scrub'),
     }),
   ).current;
 

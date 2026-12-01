@@ -4,7 +4,7 @@ import { listLocalAnalyses } from '../src/data/localLifts';
 import * as SplashScreen from 'expo-splash-screen';
 import { LaunchOverlay } from '../src/components/Mark';
 import * as Notifications from 'expo-notifications';
-import { Stack, useRouter } from 'expo-router';
+import { Stack, useGlobalSearchParams, useRouter, useSegments } from 'expo-router';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { QueryClientProvider } from '@tanstack/react-query';
@@ -25,7 +25,7 @@ import { resumeDeviceLifts, sweepClipCacheAtLaunch } from '../src/data/devicePip
 import { flushProblemReports } from '../src/data/problemReports';
 import { flushContactEmail } from '../src/data/contact';
 import { installForegroundHandler, liftIdFromResponse, registerPushToken, routeForLift } from '../src/features/notifications';
-import { init as initAnalytics, identify, reset, track, EVENTS } from '../src/lib/analytics';
+import { init as initAnalytics, appActive, identify, reset, screenViewed, track, EVENTS } from '../src/lib/analytics';
 import { startAuthUserSync } from '../src/features/auth/authUser';
 import { useLocale } from '../src/i18n';
 import { initSentry } from '../src/lib/sentry';
@@ -54,6 +54,20 @@ export default function RootLayout() {
   const [launched, setLaunched] = useState(false);
   const router = useRouter();
   const locale = useLocale((s) => s.locale);
+
+  // Which screen is up, by its route file ("(tabs)/learn", "learn/[id]"), and when the app leaves and returns.
+  const route = useSegments().join('/') || 'index';
+  const { id } = useGlobalSearchParams<{ id?: string }>();
+  useEffect(() => {
+    screenViewed(route, route.startsWith('learn/') ? id : undefined);
+  }, [route, id]);
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') appActive(true);
+      else if (state === 'background') appActive(false);
+    });
+    return () => sub.remove();
+  }, []);
 
   // A tapped "your lift is ready" notification (the worker's push, or the phone's own
   // once a run finished while the app was away) lands on that lift (warm, or cold via

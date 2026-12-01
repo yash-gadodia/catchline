@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View, type TextStyle } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, View, type TextStyle } from 'react-native';
+import { TextInput } from '../../components/TextInput';
+import { Pressable } from '../../components/Pressable';
 import Text from '../../components/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import SmallCaps from '../../components/SmallCaps';

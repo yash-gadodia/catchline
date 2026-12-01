@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Keyboard, Platform, Pressable, TextInput, View } from 'react-native';
+import { Keyboard, Platform, View } from 'react-native';
+import { TextInput } from '../../components/TextInput';
+import { Pressable } from '../../components/Pressable';
 import Text from '../../components/Text';
 import Btn from '../../components/Btn';
 import Sheet from '../../components/Sheet';
@@ -55,7 +57,7 @@ export default function DeleteAccountSheet({
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }} testID="delete-account">
-      <Pressable style={{ flex: 1 }} onPress={onKeep} accessibilityLabel={t('you.close')} />
+      <Pressable style={{ flex: 1 }} onPress={onKeep} accessibilityLabel={t('you.close')} testID="delete-backdrop" />
       <Sheet gap={16} style={keyboard ? { bottom: keyboard, paddingBottom: space.s4 } : undefined}>
         <SheetTitle>{t('you.delete.title')}</SheetTitle>
         <Body>

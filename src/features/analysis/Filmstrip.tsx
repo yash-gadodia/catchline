@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { Image, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
+import { Image, ScrollView, View, useWindowDimensions } from 'react-native';
+import { Pressable } from '../../components/Pressable';
 import Text from '../../components/Text';
 import type { PhaseName, Rep } from '../../analysis/types';
 import { phaseLabel, seconds } from '../../analysis/format';

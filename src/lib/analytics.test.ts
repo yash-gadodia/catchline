@@ -241,6 +241,66 @@ describe('analytics — release tags and global errors', () => {
   });
 });
 
+describe('analytics — what is used', () => {
+  const load = () => {
+    process.env.EXPO_PUBLIC_ANALYTICS_KEY = 'phc_test';
+    const a = require('./analytics');
+    a.init();
+    return a;
+  };
+  const sent = (event: string) => bodies().filter((b) => b.event === event).map((b) => b.properties);
+
+  it('a screen is sent once, with the one before it and the seconds spent there, and rides on later events', async () => {
+    const a = load();
+    jest.useFakeTimers().setSystemTime(new Date('2026-12-01T00:00:00Z'));
+    a.screenViewed('(tabs)');
+    jest.setSystemTime(new Date('2026-12-01T00:00:04.2Z'));
+    a.screenViewed('learn/[id]', 'nEaQ6kp4H8o_003945');
+    a.screenViewed('learn/[id]', 'nEaQ6kp4H8o_003945');
+    a.track(EVENTS.LEARN_OPENED, { lift: 'nEaQ6kp4H8o_003945' });
+    jest.useRealTimers();
+    await flush();
+    const screens = sent('screen_viewed');
+    expect(screens).toHaveLength(2);
+    expect(screens[0]).toMatchObject({ screen: '(tabs)' });
+    expect(screens[0].prev).toBeUndefined();
+    expect(screens[1]).toMatchObject({ screen: 'learn/[id]', item: 'nEaQ6kp4H8o_003945', prev: '(tabs)', prev_seconds: 4.2 });
+    expect(sent('learn_opened')[0]).toMatchObject({ screen: 'learn/[id]' });
+  });
+
+  it('a tap carries the control and never a lifter\'s lift id; a control with no id is not sent', async () => {
+    const a = load();
+    a.tapped('lift-0b8f6f0e-3c1d-4b7a-9a52-1f2e3d4c5b6a');
+    a.tapped('learn-kind-snatch', true);
+    a.tapped(undefined);
+    await flush();
+    expect(sent('tapped').map((p) => [p.id, p.long])).toEqual([['lift-*', undefined], ['learn-kind-snatch', true]]);
+  });
+
+  it('a field says which one and whether it holds anything, a switch which way it went, a drag which one', async () => {
+    const a = load();
+    a.fieldEdited('details-note', true);
+    a.toggled('share-ghost', false);
+    a.gesture('scrub');
+    await flush();
+    expect(sent('field_edited')[0]).toMatchObject({ id: 'details-note', filled: true });
+    expect(Object.keys(sent('field_edited')[0])).not.toContain('text');
+    expect(sent('toggled')[0]).toMatchObject({ id: 'share-ghost', on: false });
+    expect(sent('gesture')[0]).toMatchObject({ id: 'scrub' });
+  });
+
+  it('leaving the app says how long it was open', async () => {
+    const a = load();
+    jest.useFakeTimers().setSystemTime(new Date('2026-12-01T00:00:00Z'));
+    a.appActive(true);
+    jest.setSystemTime(new Date('2026-12-01T00:01:30Z'));
+    a.appActive(false);
+    jest.useRealTimers();
+    await flush();
+    expect(sent('app_backgrounded')[0]).toMatchObject({ seconds: 90 });
+  });
+});
+
 describe('EVENTS constant', () => {
   it('exports all required event names', () => {
     expect(EVENTS.APP_OPEN).toBe('app_open');
