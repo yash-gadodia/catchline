@@ -47,8 +47,9 @@ private final class PrepareTask: @unchecked Sendable {
   private var id = UIBackgroundTaskIdentifier.invalid
 
   @MainActor func begin() {
+    // iOS calls this on the main thread as the time runs out and ends the app unless the task is over when it returns
     id = UIApplication.shared.beginBackgroundTask(withName: "catchline-prepare") { [weak self] in
-      Task { @MainActor in self?.end() }
+      if Thread.isMainThread { MainActor.assumeIsolated { self?.end() } } else { Task { @MainActor in self?.end() } }
     }
   }
 
@@ -210,6 +211,8 @@ public class ClipTranscoderModule: Module {
             return
           }
           let pts = CMSampleBufferGetPresentationTimeStamp(buffer)
+          // a sample with no picture or no time (a marker) cannot start the session or be written
+          guard CMSampleBufferGetImageBuffer(buffer) != nil, pts.isNumeric else { continue }
           if let l = last, (pts - l).seconds < minGap { continue }
           if first == nil {
             writer.startSession(atSourceTime: pts)
