@@ -35,4 +35,4 @@ After **2 failed attempts at the same approach**, STOP. The hypothesis is probab
 
 ## Definition of done (non-negotiable, every task)
 
-`npx tsc --noEmit` (0) · `npx jest` (green) · `npx expo export -p ios` (bundles) · `supabase test db` (if SQL changed) — and for UI, a screenshot of the running app. Show the output. Never claim done/fixed/passing from inference.
+`npm run qa` (green) · `supabase test db` on the Mini (if SQL changed) · the real-clip gate (if tracking changed) — and for UI, a screenshot of the running app. Show the output. Never claim done/fixed/passing from inference.

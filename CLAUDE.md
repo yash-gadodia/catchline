@@ -40,9 +40,10 @@ Design source of truth: `~/dev/liftcheck-research/design/` (`Catchline Design Sy
 
 ## Testing
 - Co-located `*.test.ts(x)`, exact assertions, real `render()` (`.claude/rules/testing.md`). Global mocks in `jest-setup.ts`; API tests mock `src/lib/supabase`.
-- Done = `npm run typecheck` 0 + `npx jest` green + `npx expo export -p ios` 0, and a simulator screenshot for UI.
+- Done = `npm run qa` green (typecheck, every `scripts/check-*.ts`, jest, cv and worker pytest, deno test, `expo export -p ios`), and a simulator screenshot for UI.
 
 ## Machines and git
 - **Docker and `supabase start` run only on the Mac Mini** (`ssh mini`, `export PATH=/opt/homebrew/bin:$PATH`; Catchline stack on ports 554xx). Never on the laptop.
-- Work on branch `catchline` (or a worktree branched from it). Never commit to `main` (Parallax). Conventional Commits; never push unless asked.
+- Work on a branch from `catchline`, land it by PR, merge once CI passes. Never commit to `main` (Parallax). Conventional Commits.
+- **Two lines.** `origin` (this repo, public) carries `catchline`. Store builds ship from `release/4.0.x-learn` branches that carry the Learn footage: they push only to the `private` remote, are never merged into `catchline`, and never go to `origin`. Fixes land here first and are merged or cherry-picked onto the release branch.
 - **Public repo**: never commit credentials (`.env*`, service keys, tokens). See `.claude/rules/secrets.md`.
