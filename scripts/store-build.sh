@@ -8,6 +8,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 git diff --quiet HEAD || { echo "store-build: tracked changes are not committed; a build must equal a commit."; exit 1; }
+[ -n "$(git ls-files assets/learn | head -1)" ] || { echo "store-build: this tree has no Learn lifts (assets/learn); build from the private release line."; exit 1; }
 scripts/eval31/gate.sh --require --full || { [ -z "${GATE_SKIP:-}" ] && scripts/eval31/gate.sh --check; }
 npm run qa
 VERSION=$(node -p "require('./app.json').expo.version")

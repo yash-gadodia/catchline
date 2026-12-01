@@ -6,6 +6,21 @@ export type ChangelogEntry = { version: string; date?: string; items: Key[] };
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '4.0.13',
+    date: '2026-12-02',
+    items: ['you.whatsNew.v4013.1'],
+  },
+  {
+    version: '4.0.12',
+    date: '2026-12-02',
+    items: ['you.whatsNew.v4012.1', 'you.whatsNew.v4012.2'],
+  },
+  {
+    version: '4.0.11',
+    date: '2026-11-26',
+    items: ['you.whatsNew.v411.1'],
+  },
+  {
     version: '4.0.10',
     date: '2026-11-25',
     items: ['you.whatsNew.v410.1', 'you.whatsNew.v410.2'],

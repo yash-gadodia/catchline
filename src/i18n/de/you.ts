@@ -148,6 +148,10 @@ export const you: Strings<typeof en> = {
   'you.replayWelcome': "Willkommen noch einmal ansehen",
   // REVIEW
   'you.whatsNew.version': "Catchline {version}",
+  'you.whatsNew.v4013.1': "• Absturz behoben, wenn du die App verlässt, während ein Lift getrackt wird.",
+  'you.whatsNew.v4012.1': "• Ein Video, das sich nicht tracken lässt, sagt dir das jetzt, statt es bei jedem Öffnen der App erneut zu versuchen.",
+  'you.whatsNew.v4012.2': "• Verbesserte Stabilität.",
+  'you.whatsNew.v411.1': "Neuer Tab „Lernen“: Sieh dir Weltklasse-Hebungen mit eingezeichnetem Hantelweg und Tempo an, von All Things Gym.",
   'you.whatsNew.v410.1': "Das Video zum Teilen zeigt die echte Geschwindigkeit der Hantel, mit dem Geschwindigkeitsverlauf darunter.",
   'you.whatsNew.v410.2': "Das Tracking bleibt bei dir, wenn jemand an der Kamera vorbeigeht.",
   'you.whatsNew.v409.1': "Du kannst die Begrüßung auf der Seite „Du“ noch einmal ansehen.",

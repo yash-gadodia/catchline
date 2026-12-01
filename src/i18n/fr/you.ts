@@ -148,6 +148,10 @@ export const you: Strings<typeof en> = {
   'you.replayWelcome': "Revoir l'écran d'accueil",
   // REVIEW
   'you.whatsNew.version': "Catchline {version}",
+  'you.whatsNew.v4013.1': "• Correction d'un plantage lorsque vous quittez l'app pendant le suivi d'un mouvement.",
+  'you.whatsNew.v4012.1': "• Une vidéo qui ne peut pas être suivie vous le dit désormais, au lieu de réessayer à chaque ouverture de l'app.",
+  'you.whatsNew.v4012.2': "• Améliorations de la stabilité.",
+  'you.whatsNew.v411.1': "Nouvel onglet Apprendre : regardez des levers de niveau mondial avec la trajectoire et la vitesse de la barre tracées, par All Things Gym.",
   'you.whatsNew.v410.1': "La vidéo à partager montre la vitesse réelle de la barre, avec sa courbe en dessous.",
   'you.whatsNew.v410.2': "Le suivi reste sur toi quand quelqu'un passe devant la caméra.",
   'you.whatsNew.v409.1': "Tu peux revoir l'accueil depuis la page Toi.",
