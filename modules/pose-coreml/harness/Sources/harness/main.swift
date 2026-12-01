@@ -10,6 +10,8 @@ import Foundation
 // --all-people poses every detection (the app poses only the lifter's candidates after the first second).
 // find-plate: the module's findPlate, the plate on one frame as JSON on stdout (null: none), how it got there on stderr.
 // --detect-every N runs the person detector on every Nth frame (1: every frame; default the app's detectInterval).
+// --stop-after N answers the analyser's shouldStop with true from its Nth ask on (the app's background run ending
+// mid-track): the run must end with `error: interrupted` and exit 1, never a trap.
 
 func usage() -> Never {
   FileHandle.standardError.write(Data("usage: catchline-harness pose|analyse <clip> --models <dir> --out <trace.json.gz> [--plan <plan.json>] [--stills <dir>] [--movement <m>] [--no-camera] [--all-people] [--pose-json <path>]\n       catchline-harness find-plate <clip> --models <dir> --plate <dir> --at <seconds>\n".utf8))
@@ -74,6 +76,7 @@ let analyser = DeviceAnalyser(models: models)
 analyser.poseEveryone = flags.contains("--all-people")
 if let n = opts["--detect-every"].flatMap(Int.init) { analyser.detectEvery = n }
 if let v = opts["--arm-shift"].flatMap(Float.init) { analyser.armShift = v }
+if let n = opts["--stop-after"].flatMap(Int.init) { var asks = 0; analyser.shouldStop = { asks += 1; return asks >= n } }
 let sem = DispatchSemaphore(value: 0)
 var failure: Error?
 var lastStage = ""
@@ -112,6 +115,7 @@ Task {
 sem.wait()
 if let failure {
   log("error: \(failure)")
+  if opts["--stop-after"] != nil { Thread.sleep(forTimeInterval: 1) }  // the read-ahead thread ends after the run does
   exit(1)
 }
 
