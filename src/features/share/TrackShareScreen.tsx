@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { PanResponder, Pressable, View, useWindowDimensions } from 'react-native';
+import { PanResponder, View, useWindowDimensions } from 'react-native';
+import { Pressable } from '../../components/Pressable';
 import Text from '../../components/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import type { Analysis } from '../../analysis/types';
 import type { Body } from '../../analysis/device/tracking';
 import { t } from '../../i18n';
-import { EVENTS, track } from '../../lib/analytics';
+import { EVENTS, track, gesture } from '../../lib/analytics';
 import { useInvite } from '../referrals/store';
 import Btn from '../../components/Btn';
 import Segmented from '../../components/Segmented';
@@ -186,6 +187,7 @@ export default function TrackShareScreen({
       onMoveShouldSetPanResponder: () => true,
       onPanResponderGrant: (e) => scrub.current.seek(scrub.current.first + (e.nativeEvent.pageX / scrub.current.width) * (scrub.current.last - scrub.current.first)),
       onPanResponderMove: (e) => scrub.current.seek(scrub.current.first + (e.nativeEvent.pageX / scrub.current.width) * (scrub.current.last - scrub.current.first)),
+      onPanResponderRelease: () => gesture('scrub'),
     }),
   ).current;
 

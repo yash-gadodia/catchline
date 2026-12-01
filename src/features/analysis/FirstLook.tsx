@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
+import { Pressable } from '../../components/Pressable';
 import Text from '../../components/Text';
 import Btn from '../../components/Btn';
 import { colors, control, shape, space, stroke } from '../../design/tokens';

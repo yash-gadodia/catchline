@@ -1,4 +1,5 @@
-import { Pressable, type PressableProps, type PressableStateCallbackType, type StyleProp, type ViewStyle } from 'react-native';
+import { type PressableProps, type PressableStateCallbackType, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable } from './Pressable';
 import { colors, space, stroke } from '../design/tokens';
 
 // A list row: content spread across the line, divided from its neighbours by a hairline.

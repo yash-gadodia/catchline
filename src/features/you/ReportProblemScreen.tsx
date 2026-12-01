@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Image, ScrollView, TextInput, View } from 'react-native';
+import { Image, ScrollView, View } from 'react-native';
+import { TextInput } from '../../components/TextInput';
 import Text from '../../components/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Btn from '../../components/Btn';

@@ -1,11 +1,13 @@
-import { useState } from 'react';
-import { Image, Pressable, ScrollView, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { Image, ScrollView, View } from 'react-native';
+import { Pressable } from '../../components/Pressable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Text from '../../components/Text';
 import { colors, control, shape, space, stroke } from '../../design/tokens';
 import { display, fontFamily, type } from '../../design/typography';
 import { formatLoad } from '../../analysis/format';
 import { t } from '../../i18n';
+import { EVENTS, track } from '../../lib/analytics';
 import { barSpeed } from '../analysis/speed';
 import { useOnboarding } from '../onboarding/store';
 import type { LearnLift } from './lifts';
@@ -21,11 +23,23 @@ export default function LearnScreen({ lifts, onOpen }: { lifts: LearnLift[]; onO
   const kinds = (['snatch', 'cleanJerk', 'clean'] as const).filter((k) => lifts.some((l) => l.kind === k));
   const kindName = (k: LearnLift['kind']) => t(`library.kind.${k}`);
   const shown = only ? lifts.filter((l) => l.kind === only) : lifts;
+  // how far down the list was read: once at half, once at the end
+  const read = useRef(0);
+  const onRead = (pct: number) => {
+    for (const mark of [50, 100]) {
+      if (pct >= mark && read.current < mark) {
+        read.current = mark;
+        track(EVENTS.LEARN_SCROLLED, { pct: mark, lifts: shown.length });
+      }
+    }
+  };
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: colors.bg }}
       contentContainerStyle={{ paddingTop: insets.top + space.s3, paddingHorizontal: space.gutter, paddingBottom: space.s6, gap: space.s5 }}
       testID="learn-screen"
+      scrollEventThrottle={200}
+      onScroll={({ nativeEvent: e }) => onRead(Math.round((100 * (e.contentOffset.y + e.layoutMeasurement.height)) / Math.max(e.contentSize.height, 1)))}
     >
       <View style={{ gap: space.s2 }}>
         <Text style={[display(36), { color: colors.text }]}>{t('library.learn.title')}</Text>

@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
-import { Pressable, Switch, View } from 'react-native';
+import { Switch, View } from 'react-native';
+import { Pressable } from '../../components/Pressable';
 import Text from '../../components/Text';
 import { colors, shape, space, stroke } from '../../design/tokens';
 import { fontFamily, type } from '../../design/typography';
+import { toggled } from '../../lib/analytics';
 
 export function Chip({
   label,
@@ -53,7 +55,10 @@ export function Toggle({ value, onChange, testID, accessibilityLabel }: { value:
   return (
     <Switch
       value={value}
-      onValueChange={onChange}
+      onValueChange={(on) => {
+        toggled(testID, on);
+        onChange(on);
+      }}
       testID={testID}
       accessibilityLabel={accessibilityLabel}
       trackColor={{ false: colors.surface2, true: colors.text }}

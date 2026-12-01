@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { PanResponder, Pressable, View, useWindowDimensions, type GestureResponderEvent } from 'react-native';
+import { PanResponder, View, useWindowDimensions, type GestureResponderEvent } from 'react-native';
+import { Pressable } from '../../components/Pressable';
 import Text from '../../components/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useReducedMotion } from 'react-native-reanimated';
@@ -31,7 +32,7 @@ import { dragged, NO_ZOOM, pinched, type PictureZoom } from './videoZoom';
 import { t } from '../../i18n';
 import { usePurchases } from '../purchases/usePurchases';
 import { isPro } from '../paywall/entitlements';
-import { EVENTS, track } from '../../lib/analytics';
+import { EVENTS, track, gesture } from '../../lib/analytics';
 import FirstLook, { type FirstLookKind } from './FirstLook';
 
 type Speed = 0.25 | 0.5 | 1 | 2 | 4;
@@ -300,6 +301,7 @@ export default function TrackerScreen({
       onMoveShouldSetPanResponder: () => true,
       onPanResponderGrant: (e) => scrub.current.seek(scrub.current.first + (e.nativeEvent.pageX / scrub.current.width) * (scrub.current.last - scrub.current.first)),
       onPanResponderMove: (e) => scrub.current.seek(scrub.current.first + (e.nativeEvent.pageX / scrub.current.width) * (scrub.current.last - scrub.current.first)),
+      onPanResponderRelease: () => gesture('scrub'),
     }),
   ).current;
 

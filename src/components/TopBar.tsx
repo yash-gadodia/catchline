@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
+import { Pressable } from './Pressable';
 import Text from './Text';
 import { colors, space } from '../design/tokens';
 import { fontFamily } from '../design/typography';

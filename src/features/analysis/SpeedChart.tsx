@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
-import { Pressable, View, type GestureResponderEvent } from 'react-native';
+import { View, type GestureResponderEvent } from 'react-native';
+import { Pressable } from '../../components/Pressable';
 import Text from '../../components/Text';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 import { seconds } from '../../analysis/format';

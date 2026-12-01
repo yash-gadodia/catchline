@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { PanResponder, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
+import { PanResponder, ScrollView, View, useWindowDimensions } from 'react-native';
+import { Pressable } from '../../components/Pressable';
 import Text from '../../components/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path, Rect } from 'react-native-svg';
@@ -34,6 +35,7 @@ import DrawLayer from './DrawLayer';
 import { isComplete, type Shape } from './drawGeometry';
 import { t } from '../../i18n';
 import { useOnboarding } from '../onboarding/store';
+import { gesture } from '../../lib/analytics';
 
 export type Speed = '0.25' | '0.5' | '1';
 const SPEEDS: Speed[] = ['0.25', '0.5', '1'];
@@ -153,7 +155,10 @@ export default function PlayerScreen({
     PanResponder.create({
       onMoveShouldSetPanResponder: (_, g) => !swipe.current.drawing && Math.abs(g.dx) > 12 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5,
       onPanResponderRelease: (_, g) => {
-        if (Math.abs(g.dx) > SWIPE) swipe.current.step(g.dx < 0 ? 1 : -1);
+        if (Math.abs(g.dx) > SWIPE) {
+          gesture('phase-swipe');
+          swipe.current.step(g.dx < 0 ? 1 : -1);
+        }
       },
     }),
   ).current;

@@ -1,4 +1,5 @@
-import { Image, Pressable, View } from 'react-native';
+import { Image, View } from 'react-native';
+import { Pressable } from '../../components/Pressable';
 import Text from '../../components/Text';
 import { usePathname, useRouter, type Href } from 'expo-router';
 import Btn from '../../components/Btn';

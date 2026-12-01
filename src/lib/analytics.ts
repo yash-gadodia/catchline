@@ -71,6 +71,17 @@ export const EVENTS = {
   // the kind of lift: the lifter's pick on a lift, and the Lifts list switched between days and kinds
   LIFT_KIND_SET: 'lift_kind_set',
   LIFTS_GROUPED: 'lifts_grouped',
+  // what is used and what is not: every screen shown (with the one before it and the seconds spent there), every
+  // tap on a control that has a testID, the Learn list read to half and to its end, and the app leaving the screen
+  SCREEN_VIEWED: 'screen_viewed',
+  TAPPED: 'tapped',
+  LEARN_SCROLLED: 'learn_scrolled',
+  APP_BACKGROUNDED: 'app_backgrounded',
+  // a switch flipped, a text field left (which one and whether it holds anything, never what was typed), and a
+  // drag finished (a scrub, a trim handle, a plate marked, a swipe between phases)
+  TOGGLED: 'toggled',
+  FIELD_EDITED: 'field_edited',
+  GESTURE: 'gesture',
 } as const;
 
 export type EventName = (typeof EVENTS)[keyof typeof EVENTS];
@@ -202,9 +213,59 @@ export function reset(): void {
 
 export function track(event: EventName, props?: Props): void {
   if (!enabled) return;
+  // the screen it happened on rides on every event (read now: by the time the id is loaded it may have changed)
+  const on = screen;
   getOrCreateAnonId().then((anon) => {
-    sendEvent(event, { ...props, distinct_id: userId ?? anon });
+    sendEvent(event, { ...(on ? { screen: on } : {}), ...props, distinct_id: userId ?? anon });
   });
+}
+
+let screen = '';
+let screenItem = '';
+let screenSince = 0;
+let activeSince = Date.now();
+
+const seconds = (since: number) => Math.round((Date.now() - since) / 100) / 10;
+
+// The route as its file names it ("learn/[id]"), never the address, so a lifter's own lift ids stay out of it.
+// `item` is for catalogue content only (which Learn lift).
+export function screenViewed(name: string, item?: string): void {
+  if (name === screen && (item ?? '') === screenItem) return;
+  const prev = screen;
+  const spent = screenSince ? seconds(screenSince) : 0;
+  screen = name;
+  screenItem = item ?? '';
+  screenSince = Date.now();
+  track(EVENTS.SCREEN_VIEWED, { ...(item ? { item } : {}), ...(prev ? { prev, prev_seconds: spent } : {}) });
+}
+
+// A control was tapped. Ids are the testIDs the tests already use; a lifter's lift id inside one is starred out.
+const tidy = (testID: string) => testID.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, '*');
+
+export function tapped(testID?: string, long = false): void {
+  if (!testID) return;
+  track(EVENTS.TAPPED, { id: tidy(testID), ...(long ? { long: true } : {}) });
+}
+
+export function toggled(testID: string | undefined, on: boolean): void {
+  if (testID) track(EVENTS.TOGGLED, { id: tidy(testID), on });
+}
+
+export function fieldEdited(testID: string | undefined, filled: boolean): void {
+  if (testID) track(EVENTS.FIELD_EDITED, { id: tidy(testID), filled });
+}
+
+export function gesture(id: string): void {
+  track(EVENTS.GESTURE, { id });
+}
+
+export function appActive(active: boolean): void {
+  if (active) {
+    activeSince = Date.now();
+    screenSince = Date.now();
+    return;
+  }
+  track(EVENTS.APP_BACKGROUNDED, { seconds: seconds(activeSince), screen_seconds: screenSince ? seconds(screenSince) : 0 });
 }
 
 export function captureError(error: unknown, context?: Props): void {

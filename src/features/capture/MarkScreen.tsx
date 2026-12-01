@@ -12,6 +12,7 @@ import { Header, Underlined } from './hud';
 import MarkExample from './MarkExample';
 import { containRect, grab, markFrom, type PlateMark } from './plateMark';
 import { t } from '../../i18n';
+import { gesture } from '../../lib/analytics';
 
 // The plate, on one frame of the clip (`at` seconds), for the lifter to check (owner, 14-11: find the plate first,
 // then let me adjust). `initial` is the plate that was found, null when none was. The lifter moves or resizes the
@@ -121,6 +122,7 @@ export default function MarkScreen({
         const c = circleAt(h, g.dx, g.dy);
         const next = markFrom({ x: c.cx, y: c.cy }, { x: c.cx + c.r, y: c.cy }, r);
         if (next) {
+          gesture('plate-mark');
           selection();
           setMark(next);
           setMoved(true);
