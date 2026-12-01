@@ -86,7 +86,7 @@ export function permissionCopy(kind: Permission): { title: string; body: string 
 }
 
 // Inline, never a modal: the screen it sits on keeps working.
-export function PermissionDenied({ kind, onOpenSettings = () => Linking.openSettings() }: { kind: Permission; onOpenSettings?: () => void }) {
+export function PermissionDenied({ kind, onOpenSettings = () => Linking.openSettings().catch(() => undefined) }: { kind: Permission; onOpenSettings?: () => void }) {
   const copy = permissionCopy(kind);
   return (
     <View

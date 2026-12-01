@@ -1,4 +1,4 @@
-import { Linking, View, useWindowDimensions } from 'react-native';
+import { View, useWindowDimensions } from 'react-native';
 import Text from '../../components/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useReducedMotion } from 'react-native-reanimated';
@@ -6,7 +6,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Btn from '../../components/Btn';
 import { colors, shade, space } from '../../design/tokens';
 import { display, fontFamily, type } from '../../design/typography';
-import { PRIVACY_URL, TERMS_URL } from '../../lib/links';
+import { PRIVACY_URL, TERMS_URL, openLink } from '../../lib/links';
 import { t } from '../../i18n';
 import { learnOpen } from '../learn/lifts';
 import SampleLift from './SampleLift';
@@ -56,11 +56,11 @@ export default function WelcomeScreen({ onPick, onSample, reduceMotion, learn = 
         <Text style={{ color: colors.text2, ...type.small, textAlign: 'center' }}>
           {t('onboarding.welcome.agree')}
           {'\n'}
-          <Text style={{ color: colors.text2, textDecorationLine: 'underline' }} onPress={() => Linking.openURL(TERMS_URL)} accessibilityRole="link" testID="link-terms">
+          <Text style={{ color: colors.text2, textDecorationLine: 'underline' }} onPress={() => openLink(TERMS_URL)} accessibilityRole="link" testID="link-terms">
             {t('onboarding.privacy.terms')}
           </Text>
           {' · '}
-          <Text style={{ color: colors.text2, textDecorationLine: 'underline' }} onPress={() => Linking.openURL(PRIVACY_URL)} accessibilityRole="link" testID="link-privacy">
+          <Text style={{ color: colors.text2, textDecorationLine: 'underline' }} onPress={() => openLink(PRIVACY_URL)} accessibilityRole="link" testID="link-privacy">
             {t('onboarding.privacy.policy')}
           </Text>
         </Text>
