@@ -128,6 +128,7 @@ export const you = {
   'you.whatsNew': "What's new",
   'you.replayWelcome': "See the welcome again",
   'you.whatsNew.version': "Catchline {version}",
+  'you.whatsNew.v4014.1': "• Stability improvements.",
   'you.whatsNew.v4013.1': "• Fixed a crash when you leave the app while a lift is being tracked.",
   'you.whatsNew.v4012.1': "• A video that can't be tracked now tells you so, instead of trying again every time you open the app.",
   'you.whatsNew.v4012.2': "• Stability improvements.",

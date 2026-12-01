@@ -132,6 +132,7 @@ export const you: Strings<typeof en> = {
   'you.whatsNew': "新功能",
   'you.replayWelcome': "重新查看欢迎页",
   'you.whatsNew.version': "Catchline {version}",
+  'you.whatsNew.v4014.1': "• 稳定性改进。",
   'you.whatsNew.v4013.1': "• 修复了在追踪动作时离开 App 会导致闪退的问题。",
   'you.whatsNew.v4012.1': "• 无法追踪的视频现在会直接告诉你，而不是每次打开 App 时都重新尝试。",
   'you.whatsNew.v4012.2': "• 稳定性改进。",

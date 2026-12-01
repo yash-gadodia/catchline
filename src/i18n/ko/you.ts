@@ -132,6 +132,7 @@ export const you: Strings<typeof en> = {
   'you.whatsNew': "새로운 기능",
   'you.replayWelcome': "환영 화면 다시 보기",
   'you.whatsNew.version': "Catchline {version}",
+  'you.whatsNew.v4014.1': "• 안정성을 개선했습니다.",
   'you.whatsNew.v4013.1': "• 리프트를 추적하는 중에 앱을 벗어나면 앱이 종료되던 문제를 수정했습니다.",
   'you.whatsNew.v4012.1': "• 추적할 수 없는 영상은 앱을 열 때마다 다시 시도하는 대신, 추적할 수 없다고 알려 줍니다.",
   'you.whatsNew.v4012.2': "• 안정성을 개선했습니다.",

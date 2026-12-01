@@ -132,6 +132,7 @@ export const you: Strings<typeof en> = {
   'you.whatsNew': "新機能",
   'you.replayWelcome': "ようこそ画面をもう一度見る",
   'you.whatsNew.version': "Catchline {version}",
+  'you.whatsNew.v4014.1': "• 安定性を改善しました。",
   'you.whatsNew.v4013.1': "• リフトのトラッキング中にアプリを離れるとクラッシュする問題を修正しました。",
   'you.whatsNew.v4012.1': "• トラッキングできない動画は、アプリを開くたびにやり直すのではなく、その旨をお知らせするようになりました。",
   'you.whatsNew.v4012.2': "• 安定性を改善しました。",

@@ -132,6 +132,7 @@ export const you: Strings<typeof en> = {
   'you.whatsNew': "Novità",
   'you.replayWelcome': "Rivedi il benvenuto",
   'you.whatsNew.version': "Catchline {version}",
+  'you.whatsNew.v4014.1': "• Miglioramenti della stabilità.",
   'you.whatsNew.v4013.1': "• Risolto un arresto anomalo quando esci dall'app mentre un sollevamento viene tracciato.",
   'you.whatsNew.v4012.1': "• Un video che non può essere tracciato ora te lo dice, invece di riprovare ogni volta che apri l'app.",
   'you.whatsNew.v4012.2': "• Miglioramenti della stabilità.",
