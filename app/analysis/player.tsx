@@ -9,6 +9,7 @@ import TrackerScreen from '../../src/features/analysis/TrackerScreen';
 import { rememberLiftShape } from '../../src/features/library/liftNames';
 import { useLocalBody } from '../../src/features/analysis/useLocalBody';
 import { useLastLift } from '../../src/features/analysis/useLastLift';
+import { useSpeedStory } from '../../src/features/library/speedStory';
 import { localClipUri } from '../../src/data/localLifts';
 import { liftTitle } from '../../src/features/library/derive';
 import { useLibrary, useLift } from '../../src/features/library/repository';
@@ -39,7 +40,9 @@ export default function PlayerRoute() {
   const lift = useLift(id);
   const units = useOnboarding((s) => s.units);
   // how many lifts this phone has tracked: the first one is named as the first on its result card
-  const tracked = useLibrary().lifts.filter((l) => l.status === 'done').length;
+  const lifts = useLibrary().lifts;
+  const tracked = lifts.filter((l) => l.status === 'done').length;
+  const story = useSpeedStory(lifts, clip ? id : undefined);
   const body = useLocalBody(id, !!clip);
   // an older lift gets its kind (Snatch, Clean and jerk) the first time it is opened
   useEffect(() => {
@@ -54,7 +57,7 @@ export default function PlayerRoute() {
   const share = () => router.push({ pathname: '/share', params: { fixture: analysis.id } });
   if (clip) {
     if (!body.ready) return <AnalysisPlaceholder status="loading" onBack={back} />;
-    return <TrackerScreen key={analysis.id} analysis={analysis} clipUri={clip} body={body.body} title={lift ? liftTitle(lift, units) : ''} onBack={back} onShare={share} reveal={reveal === '1'} firstLift={tracked <= 1} onAnother={() => router.push(captureHref('/capture/import') as Href)} onTell={() => router.push({ pathname: '/report', params: { context: 'feedback', lift: analysis.id } } as Href)} onResultViewed={(kind) => (kind === 'path' || kind === 'trail') && queueFeedback(tracked, analysis.id)} lastLift={lastLift} onSideBySide={lastLift ? () => router.push({ pathname: '/analysis/compare', params: { a: analysis.id, b: lastLift.id } } as Href) : undefined}
+    return <TrackerScreen key={analysis.id} analysis={analysis} clipUri={clip} body={body.body} title={lift ? liftTitle(lift, units) : ''} onBack={back} onShare={share} reveal={reveal === '1'} firstLift={tracked <= 1} onAnother={() => router.push(captureHref('/capture/import') as Href)} onTell={() => router.push({ pathname: '/report', params: { context: 'feedback', lift: analysis.id } } as Href)} onResultViewed={(kind) => (kind === 'path' || kind === 'trail') && queueFeedback(tracked, analysis.id)} lastLift={lastLift} story={story} onSideBySide={lastLift ? () => router.push({ pathname: '/analysis/compare', params: { a: analysis.id, b: lastLift.id } } as Href) : undefined}
       onAdjustPlate={() => router.push({ pathname: '/analysis/plate', params: { id: analysis.id } } as Href)}
       onDetails={() => router.push({ pathname: '/analysis/details', params: { id: analysis.id } } as Href)}
     />;

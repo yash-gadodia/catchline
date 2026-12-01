@@ -18,6 +18,7 @@ import { formatLoad } from '../../analysis/format';
 import { useOnboarding } from '../onboarding/store';
 import { detailsOf, matchesSearch, useLiftDetails } from './liftDetails';
 import { kindsOf, liftKind, useLiftNames, useLiftsView } from './liftNames';
+import { fastestOfKind, useKnownPeaks } from './speedStory';
 import { EVENTS, track } from '../../lib/analytics';
 import FadeRow from '../analysis/FadeRow';
 import { t } from '../../i18n';
@@ -51,6 +52,9 @@ export default function LiftsScreen({ nav }: { nav: LiftsNav }) {
   const idOf = (l: Lift) => l.analysisId ?? l.id;
   const chosen = useLiftNames((n) => n.chosen);
   const kindOf = (l: Lift) => (l.status === 'done' ? liftKind(shapes, idOf(l), chosen) : null);
+  // each tracked lift's peak bar speed, and which is the fastest of its kind
+  const peaks = useKnownPeaks(lib.lifts);
+  const fastest = fastestOfKind(lib.lifts, { shapes, chosen }, peaks);
   const kinds = kindsOf(shapes, lib.lifts.filter((l) => l.status === 'done').map(idOf), chosen);
   // one group per kind of lift, once any lift has a kind; the history by day otherwise
   const grouped = useLiftsView((v) => v.by) === 'kind' && kinds.length > 0;
@@ -209,7 +213,7 @@ export default function LiftsScreen({ nav }: { nav: LiftsNav }) {
               ) : null}
               <View>
                 {g.lifts.map((l) => (
-                  <LiftRow key={l.id} lift={l} nav={nav} dated />
+                  <LiftRow key={l.id} lift={l} nav={nav} peak={peaks[idOf(l)]} fastest={fastest.has(idOf(l))} dated />
                 ))}
               </View>
             </View>
@@ -219,7 +223,7 @@ export default function LiftsScreen({ nav }: { nav: LiftsNav }) {
               <SmallCaps>{g.label}</SmallCaps>
               <View>
                 {g.lifts.map((l) => (
-                  <LiftRow key={l.id} lift={l} nav={nav} />
+                  <LiftRow key={l.id} lift={l} nav={nav} peak={peaks[idOf(l)]} fastest={fastest.has(idOf(l))} />
                 ))}
               </View>
             </View>
@@ -232,7 +236,8 @@ export default function LiftsScreen({ nav }: { nav: LiftsNav }) {
 }
 
 // `dated`: the row sits under its kind, not its day, so it is titled by its date.
-function LiftRow({ lift, nav, dated = false }: { lift: Lift; nav: LiftsNav; dated?: boolean }) {
+// `peak`: the lift's peak bar speed in m/s, when it has one. `fastest`: it is the fastest of its kind, said in words.
+function LiftRow({ lift, nav, peak, fastest = false, dated = false }: { lift: Lift; nav: LiftsNav; peak?: number; fastest?: boolean; dated?: boolean }) {
   const units = useOnboarding((s) => s.units);
   const muted = lift.status === 'queued';
   // a tracked lift whose kind was read is titled by it, with the time moved to the line under
@@ -277,6 +282,18 @@ function LiftRow({ lift, nav, dated = false }: { lift: Lift; nav: LiftsNav; date
           </Text>
         ) : null}
       </View>
+      {lift.status === 'done' && peak ? (
+        <View style={{ alignItems: 'flex-end' }}>
+          <Text testID={`lift-peak-${lift.id}`} style={{ ...type.readout, color: colors.text }}>
+            {t('library.lifts.peak', { speed: peak.toFixed(2) })}
+          </Text>
+          {fastest ? (
+            <Text testID={`lift-fastest-${lift.id}`} style={{ ...type.small, color: colors.text2 }}>
+              {t('library.lifts.fastest')}
+            </Text>
+          ) : null}
+        </View>
+      ) : null}
       {lift.status === 'done' ? (
         <Pressable
           onPress={() => nav.onDetails(lift)}

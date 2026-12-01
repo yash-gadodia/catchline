@@ -282,6 +282,27 @@ describe('LiftsScreen', () => {
   });
 });
 
+describe('bar speed on the Lifts rows', () => {
+  afterEach(() => {
+    require('./speedStory').useLiftPeaks.setState({ peaks: {} });
+    require('./liftNames').useLiftNames.setState({ shapes: {}, chosen: {} });
+  });
+
+  it("a tracked lift's row ends with its peak bar speed, and the fastest of a kind says so", async () => {
+    loadLibrary('seeded');
+    require('./liftNames').useLiftNames.setState({ shapes: { 'snatch-mock': 'floor-overhead', 'snatch-mock-miss': 'floor-overhead', 'snatch-mock-low': 'floor-shoulders' }, chosen: {} });
+    require('./speedStory').useLiftPeaks.setState({ peaks: { 'snatch-mock': 2.3, 'snatch-mock-miss': 2.12, 'snatch-mock-low': 1.5 } });
+    const { getByTestId, queryByTestId } = await render(<LiftsScreen nav={liftsNav()} />);
+    expect(getByTestId('lift-peak-l-snatch-today')).toHaveTextContent('2.30 m/s');
+    expect(getByTestId('lift-fastest-l-snatch-today')).toHaveTextContent('Fastest');
+    expect(getByTestId('lift-peak-l-snatch-miss')).toHaveTextContent('2.12 m/s');
+    expect(queryByTestId('lift-fastest-l-snatch-miss')).toBeNull();
+    // the only clean has nothing to be faster than
+    expect(getByTestId('lift-peak-l-snatch-low')).toHaveTextContent('1.50 m/s');
+    expect(queryByTestId('lift-fastest-l-snatch-low')).toBeNull();
+  });
+});
+
 describe('the + on Lifts', () => {
   it('is in the header once Learn is a tab, and not before', async () => {
     loadLibrary('seeded');

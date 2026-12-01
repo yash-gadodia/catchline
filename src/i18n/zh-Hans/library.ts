@@ -39,6 +39,8 @@ export const library: Strings<typeof en> = {
   'library.lifts.byDate': "按日期",
   'library.lifts.byKind': "按动作",
   'library.lifts.noKind': "尚未分类",
+  'library.lifts.peak': "{speed} m/s",
+  'library.lifts.fastest': "最快",
   'library.lifts.noKindHint': "点按试举上的 ··· 来选择动作。",
   'library.detail.barAndBody': "杠铃轨迹和身体",
   'library.detail.bodyOnly': "仅身体",

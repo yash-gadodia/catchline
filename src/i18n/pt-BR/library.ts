@@ -38,6 +38,8 @@ export const library: Strings<typeof en> = {
   'library.lifts.byDate': "Por data",
   'library.lifts.byKind': "Por levantamento",
   'library.lifts.noKind': "Ainda sem tipo",
+  'library.lifts.peak': "{speed} m/s",
+  'library.lifts.fastest': "O mais rápido",
   'library.lifts.noKindHint': "Toque em ··· num levantamento para escolher qual foi.",
   'library.detail.barAndBody': "Trajetória da barra e corpo",
   'library.detail.bodyOnly': "Só corpo",

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
+import Svg, { Circle, Polyline } from 'react-native-svg';
 import { Pressable } from '../../components/Pressable';
 import Text from '../../components/Text';
 import Btn from '../../components/Btn';
@@ -8,6 +9,7 @@ import { display, type } from '../../design/typography';
 import { t } from '../../i18n';
 import type { NoPathCause } from '../../analysis/types';
 import { kindChoices, kindIdOf, kindLabel, ownKinds, pickLiftKind, useLiftNames } from '../library/liftNames';
+import type { SpeedStory } from '../library/speedStory';
 import FadeRow from './FadeRow';
 
 // path: the bar path was drawn. trail: a hanging movement's hip trail. none: a lift with no bar path (the plate was
@@ -21,6 +23,7 @@ export default function FirstLook({
   cause,
   first,
   peak,
+  story,
   free,
   bottomInset,
   onShare,
@@ -40,6 +43,8 @@ export default function FirstLook({
   first: boolean;
   // peak bar speed in m/s, when the lift has one
   peak: number | null;
+  // the peak against the lifter's earlier lifts of the same kind, when it has a kind and a speed
+  story?: SpeedStory | null;
   // a free lifter is told a lift with no bar path left their weekly video untouched
   free: boolean;
   bottomInset: number;
@@ -111,6 +116,7 @@ export default function FirstLook({
         <View style={{ gap: space.s2 }}>
           {first && kind === 'path' ? <Text testID="first-look-first" style={{ ...type.label, color: colors.text2 }}>{t('analysis.reveal.first')}</Text> : null}
           {number}
+          {kind === 'path' && story ? <Story story={story} /> : null}
           {kind === 'trail' ? (
             // a hanging movement has no bar, so no bar speed: say what is drawn instead of leaving the space empty (#239)
             <View testID="first-look-trail" style={{ gap: space.s2 }}>
@@ -157,6 +163,40 @@ export default function FirstLook({
           </Btn>
         ) : null}
       </View>
+    </View>
+  );
+}
+
+const TREND_W = 96;
+const TREND_H = 28;
+
+// The number in the lifter's own history: against the lift before, the fastest so far, and the trend once there are
+// enough of the kind to draw one. Before that, how many more it takes.
+function Story({ story }: { story: SpeedStory }) {
+  const { series, delta, best, toTrend } = story;
+  const lo = Math.min(...series);
+  const span = Math.max(...series) - lo || 1;
+  const pts = series.map((v, i) => ({ x: 4 + (i * (TREND_W - 8)) / Math.max(series.length - 1, 1), y: 4 + (1 - (v - lo) / span) * (TREND_H - 8) }));
+  const last = pts[pts.length - 1];
+  return (
+    <View testID="first-look-story" style={{ gap: space.s1, paddingTop: space.s1 }}>
+      {best ? <Text testID="first-look-best" style={{ ...type.label, color: colors.text }}>{t('analysis.reveal.best')}</Text> : null}
+      {delta !== null ? (
+        <Text testID="first-look-delta" style={{ ...type.readout, color: colors.text2 }}>
+          {t(delta > 0 ? 'analysis.reveal.faster' : delta < 0 ? 'analysis.reveal.slower' : 'analysis.reveal.level', { delta: Math.abs(delta).toFixed(2) })}
+        </Text>
+      ) : null}
+      {toTrend > 0 ? (
+        <Text testID="first-look-to-trend" style={{ ...type.small, color: colors.text2 }}>{t('analysis.reveal.toTrend', { count: toTrend })}</Text>
+      ) : (
+        <View testID="first-look-trend" accessible accessibilityLabel={t('analysis.reveal.trend', { count: series.length })} style={{ flexDirection: 'row', alignItems: 'center', gap: space.s3 }}>
+          <Svg width={TREND_W} height={TREND_H}>
+            <Polyline points={pts.map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke={colors.text} strokeWidth={stroke.hairline} />
+            <Circle cx={last.x} cy={last.y} r={3} fill={colors.flare} />
+          </Svg>
+          <Text style={{ ...type.small, color: colors.text2 }}>{t('analysis.reveal.trend', { count: series.length })}</Text>
+        </View>
+      )}
     </View>
   );
 }
