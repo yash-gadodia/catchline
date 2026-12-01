@@ -119,3 +119,33 @@ describe('what was this lift, on the result card', () => {
     expect(onNeed).toHaveBeenLastCalledWith(342);
   });
 });
+
+describe("the number in the lifter's own history", () => {
+  it('the first lift of a kind says how many more draw the trend', async () => {
+    const { getByTestId, queryByTestId } = await show('path', { story: { series: [1.84], delta: null, best: false, toTrend: 2 } });
+    expect(getByTestId('first-look-to-trend')).toHaveTextContent('2 more of this lift show your speed trend');
+    expect(queryByTestId('first-look-delta')).toBeNull();
+    expect(queryByTestId('first-look-best')).toBeNull();
+    expect(queryByTestId('first-look-trend')).toBeNull();
+  });
+
+  it('a faster lift says by how much and that it is the fastest, with one more to go', async () => {
+    const { getByTestId } = await show('path', { story: { series: [1.7, 1.84], delta: 0.14, best: true, toTrend: 1 } });
+    expect(getByTestId('first-look-best')).toHaveTextContent('Your fastest so far');
+    expect(getByTestId('first-look-delta')).toHaveTextContent('0.14 m/s faster than last time');
+    expect(getByTestId('first-look-to-trend')).toHaveTextContent('1 more of this lift shows your speed trend');
+  });
+
+  it('from the third lift the trend is drawn, and a slower lift says so', async () => {
+    const { getByTestId, queryByTestId } = await show('path', { story: { series: [1.7, 1.95, 1.84], delta: -0.11, best: false, toTrend: 0 } });
+    expect(getByTestId('first-look-delta')).toHaveTextContent('0.11 m/s slower than last time');
+    expect(getByTestId('first-look-trend')).toHaveTextContent('Speed over your last 3');
+    expect(queryByTestId('first-look-to-trend')).toBeNull();
+    expect(queryByTestId('first-look-best')).toBeNull();
+  });
+
+  it('a lift with no bar path shows none of it', async () => {
+    const { queryByTestId } = await show('none', { story: { series: [1.7, 1.84], delta: 0.14, best: true, toTrend: 1 } });
+    expect(queryByTestId('first-look-story')).toBeNull();
+  });
+});

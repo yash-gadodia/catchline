@@ -34,6 +34,7 @@ import { usePurchases } from '../purchases/usePurchases';
 import { isPro } from '../paywall/entitlements';
 import { EVENTS, track, gesture } from '../../lib/analytics';
 import FirstLook, { type FirstLookKind } from './FirstLook';
+import { rememberLiftPeak, type SpeedStory } from '../library/speedStory';
 
 type Speed = 0.25 | 0.5 | 1 | 2 | 4;
 const SPEEDS: Speed[] = [0.25, 0.5, 1, 2, 4];
@@ -61,6 +62,7 @@ export default function TrackerScreen({
   back,
   onTell,
   onResultViewed,
+  story,
   lastLift,
   onSideBySide,
   onAdjustPlate,
@@ -90,6 +92,8 @@ export default function TrackerScreen({
   onTell?: () => void;
   // the result card is up, after the first look played
   onResultViewed?: (kind: FirstLookKind) => void;
+  // this lift's peak against the lifter's earlier lifts of the same kind
+  story?: SpeedStory | null;
   // The lifter's last lift before this one, to lay its bar path on this video.
   lastLift?: LastLift | null;
   // Opens this lift next to the last lift of the same kind (two videos in step).
@@ -116,6 +120,11 @@ export default function TrackerScreen({
   // bar speed where the plate model measured the plate (a 4.0 lift with a bar path); none for a hip trail or an older lift
   // (at the clip's real rate, as the overlay is: the recorded rate reads fast on a clip with uneven frame timing)
   const barSpeedOf = useMemo(() => barSpeed(analysis.reps[0]?.path ?? [], fps, analysis.lift), [analysis, fps]);
+  const peakV = barSpeedOf?.peak?.v ?? null;
+  // the number this screen shows is the one later lifts are set against
+  useEffect(() => {
+    if (!sample && duration > 0) rememberLiftPeak(analysis.id, peakV);
+  }, [analysis.id, peakV, sample, duration > 0]);
   // the peak shown is the rep on screen's (a set of several reps peaks once per rep)
   const starts = useMemo(() => repStarts(analysis.reps[0]?.path ?? [], analysis.video.fps || 30), [analysis]);
   const src = { width: analysis.video.width, height: analysis.video.height };
@@ -160,7 +169,7 @@ export default function TrackerScreen({
   const showLook = !!reveal && revealing === 'done' && look;
   useEffect(() => {
     if (!showLook) return;
-    track(EVENTS.RESULT_VIEWED, { kind: lookKind, first: firstLift });
+    track(EVENTS.RESULT_VIEWED, { kind: lookKind, first: firstLift, of_kind: story?.series.length ?? 0, best: story?.best ?? false });
     onResultViewed?.(lookKind);
   }, [showLook]);
   const lookAction = (action: 'share' | 'detail' | 'another' | 'tell', then?: () => void) => () => {
@@ -443,7 +452,8 @@ export default function TrackerScreen({
           kind={lookKind}
           cause={analysis.noPathCause}
           first={firstLift}
-          peak={barSpeedOf?.peak?.v ?? null}
+          peak={peakV}
+          story={story}
           free={free}
           bottomInset={insets.bottom}
           onShare={onShare ? lookAction('share', onShare) : undefined}
