@@ -148,6 +148,7 @@ export const you: Strings<typeof en> = {
   'you.replayWelcome': "Ver la bienvenida otra vez",
   // REVIEW
   'you.whatsNew.version': "Catchline {version}",
+  'you.whatsNew.v4014.1': "• Mejoras de estabilidad.",
   'you.whatsNew.v4013.1': "• Se corrigió un cierre inesperado al salir de la app mientras se sigue un levantamiento.",
   'you.whatsNew.v4012.1': "• Un vídeo que no se puede seguir ahora te lo dice, en lugar de volver a intentarlo cada vez que abres la app.",
   'you.whatsNew.v4012.2': "• Mejoras de estabilidad.",
