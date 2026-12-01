@@ -48,6 +48,9 @@ case "$CMD" in
   publish)
     MESSAGE="${ARGS[1]:?usage: scripts/ota.sh publish \"<message>\" [--rollout N] [--go]}"
     git diff --quiet HEAD || { echo "ota: tracked changes are not committed; the bundle must equal a commit."; exit 1; }
+    # The store binaries carry the Learn lifts, which live only on the private release line. A bundle from a tree
+    # without them would take the Learn tab away from every phone on this runtime.
+    [ -n "$(git ls-files assets/learn | head -1)" ] || { echo "ota: this tree has no Learn lifts (assets/learn); publish from the private release line."; exit 1; }
     npx tsx scripts/check-native-surface.ts
     scripts/eval31/gate.sh --require
     [ -n "${GATE_SKIP:-}" ] && MESSAGE="$MESSAGE [gate skipped: $GATE_SKIP]"

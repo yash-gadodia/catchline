@@ -179,7 +179,7 @@ struct ClipReader {
         _ = try self.read { f, pb in
           slots.wait()
           let stop = shared.lock.withLock { shared.stop }
-          if stop { throw ReadAheadStopped() }
+          if stop { slots.signal(); throw ReadAheadStopped() }  // freed below its starting value, a semaphore traps
           let item = prepare(f, pb)
           shared.lock.withLock { shared.items.append(item) }
           ready.signal()
