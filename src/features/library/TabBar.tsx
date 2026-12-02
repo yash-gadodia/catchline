@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { Pressable } from '../../components/Pressable';
 import Text from '../../components/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors } from '../../design/tokens';
+import { colors, space } from '../../design/tokens';
 import { fontFamily, type } from '../../design/typography';
 import { t } from '../../i18n';
 import { ImportButton } from './ui';
@@ -20,8 +20,8 @@ export default function TabBar({
   onImport,
 }: {
   active: TabName;
-  // the Learn tab, once it has lifts to show: three tabs, and the + moves to the top of Lifts (a + beside three
-  // tabs sat off centre)
+  // the Learn tab, once it has lifts to show: three tabs, and the + moves from the centre to the trailing end, on
+  // the screen gutter, under the thumb (between three tabs it sat off centre; at the top of Lifts it was a reach)
   learn?: boolean;
   onTab: (name: TabName) => void;
   onImport: () => void;
@@ -65,6 +65,11 @@ export default function TabBar({
       )}
       {learn ? tab(LEARN) : null}
       {tab(YOU)}
+      {learn ? (
+        <View style={{ marginLeft: space.s2, marginRight: space.s4 }}>
+          <ImportButton onPress={onImport} testID="tab-import" />
+        </View>
+      ) : null}
     </View>
   );
 }

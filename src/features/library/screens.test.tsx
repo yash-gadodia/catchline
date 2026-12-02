@@ -303,28 +303,6 @@ describe('bar speed on the Lifts rows', () => {
   });
 });
 
-describe('the + on Lifts', () => {
-  it('is in the header once Learn is a tab, and not before', async () => {
-    loadLibrary('seeded');
-    const before = await render(<LiftsScreen nav={liftsNav()} />);
-    expect(before.queryByTestId('lifts-import')).toBeNull();
-    const open = jest.spyOn(require('../learn/lifts'), 'learnOpen').mockReturnValue(true);
-    const nav = liftsNav();
-    const after = await render(<LiftsScreen nav={nav} />);
-    await press(after.getByTestId('lifts-import'));
-    expect(nav.onImport).toHaveBeenCalledTimes(1);
-    open.mockRestore();
-  });
-
-  it('leaves the empty screen to its Import button', async () => {
-    const open = jest.spyOn(require('../learn/lifts'), 'learnOpen').mockReturnValue(true);
-    loadLibrary('empty');
-    const empty = await render(<LiftsScreen nav={liftsNav()} />);
-    expect(empty.queryByTestId('lifts-import')).toBeNull();
-    open.mockRestore();
-  });
-});
-
 describe('TabBar', () => {
   it('marks the active tab and makes the centre button Import', async () => {
     const onTab = jest.fn();
@@ -341,6 +319,25 @@ describe('TabBar', () => {
     expect(getByTestId('tab-import')).toHaveProp('accessibilityLabel', 'Import a video');
     await press(getByTestId('tab-import'));
     expect(onImport).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('TabBar with Learn a tab', () => {
+  it('keeps the + in the bar, after the three tabs, and Lifts has none of its own', async () => {
+    const onImport = jest.fn();
+    const { getByTestId, getAllByRole, toJSON } = await render(<TabBar active="index" learn onTab={jest.fn()} onImport={onImport} />);
+    expect(getAllByRole('tab')).toHaveLength(3);
+    const order = JSON.stringify(toJSON()).match(/tab-(index|learn|me|import)/g);
+    expect(order).toEqual(['tab-index', 'tab-learn', 'tab-me', 'tab-import']);
+    expect(getByTestId('tab-import')).toHaveProp('accessibilityLabel', 'Import a video');
+    await press(getByTestId('tab-import'));
+    expect(onImport).toHaveBeenCalledTimes(1);
+
+    const open = jest.spyOn(require('../learn/lifts'), 'learnOpen').mockReturnValue(true);
+    loadLibrary('seeded');
+    const lifts = await render(<LiftsScreen nav={liftsNav()} />);
+    expect(lifts.queryByTestId('lifts-import')).toBeNull();
+    open.mockRestore();
   });
 });
 
