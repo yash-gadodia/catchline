@@ -56,7 +56,7 @@ export default function RootLayout() {
   const locale = useLocale((s) => s.locale);
 
   // Which screen is up, by its route file ("(tabs)/learn", "learn/[id]"), and when the app leaves and returns.
-  const route = useSegments().join('/') || 'index';
+  const route = useSegments().join('/');
   const { id } = useGlobalSearchParams<{ id?: string }>();
   useEffect(() => {
     screenViewed(route, route.startsWith('learn/') ? id : undefined);
