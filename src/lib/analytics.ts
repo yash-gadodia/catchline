@@ -229,8 +229,9 @@ const seconds = (since: number) => Math.round((Date.now() - since) / 100) / 10;
 
 // The route as its file names it ("learn/[id]"), never the address, so a lifter's own lift ids stay out of it.
 // `item` is for catalogue content only (which Learn lift).
+// No name is the moment before the router has a route: not a screen.
 export function screenViewed(name: string, item?: string): void {
-  if (name === screen && (item ?? '') === screenItem) return;
+  if (!name || (name === screen && (item ?? '') === screenItem)) return;
   const prev = screen;
   const spent = screenSince ? seconds(screenSince) : 0;
   screen = name;

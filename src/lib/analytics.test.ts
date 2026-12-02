@@ -268,6 +268,19 @@ describe('analytics — what is used', () => {
     expect(sent('learn_opened')[0]).toMatchObject({ screen: 'learn/[id]' });
   });
 
+  it('the blank moment before the router has a route is not a screen and does not reset the one that is up', async () => {
+    const a = load();
+    a.screenViewed('');
+    a.screenViewed('(tabs)');
+    a.screenViewed('');
+    a.screenViewed('(tabs)');
+    await flush();
+    const screens = sent('screen_viewed');
+    expect(screens).toHaveLength(1);
+    expect(screens[0]).toMatchObject({ screen: '(tabs)' });
+    expect(screens[0].prev).toBeUndefined();
+  });
+
   it('a tap carries the control and never a lifter\'s lift id; a control with no id is not sent', async () => {
     const a = load();
     a.tapped('lift-0b8f6f0e-3c1d-4b7a-9a52-1f2e3d4c5b6a');
