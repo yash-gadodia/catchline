@@ -23,7 +23,12 @@
     "preview": {
       "distribution": "internal",
       "channel": "preview",
-      "environment": "preview"
+      "environment": "preview",
+      "env": {
+        "SENTRY_ORG": "catchline",
+        "SENTRY_PROJECT": "catchline-ios",
+        "SENTRY_URL": "https://de.sentry.io"
+      }
     },
     "production": {
       "autoIncrement": true,
@@ -31,7 +36,9 @@
       "environment": "production",
       "env": {
         "EXPO_PUBLIC_ON_DEVICE_POSE": "1",
-        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
+        "SENTRY_ORG": "catchline",
+        "SENTRY_PROJECT": "catchline-ios",
+        "SENTRY_URL": "https://de.sentry.io"
       }
     },
     "release-simulator": {
