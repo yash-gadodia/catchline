@@ -148,7 +148,8 @@ export const you: Strings<typeof en> = {
   'you.replayWelcome': "Willkommen noch einmal ansehen",
   // REVIEW
   'you.whatsNew.version': "Catchline {version}",
-  'you.whatsNew.v4014.1': "• Verbesserte Stabilität.",
+  'you.whatsNew.v4014.1': "• Langes Video? Der Schnitt-Bildschirm zeigt jetzt, wie lange das Tracking dauert, damit du auf den Lift zuschneiden kannst.",
+  'you.whatsNew.v4014.2': "• Das Tracking bricht nicht mehr ab, wenn du die App mehrmals verlässt und zurückkommst.",
   'you.whatsNew.v4013.1': "• Absturz behoben, wenn du die App verlässt, während ein Lift getrackt wird.",
   'you.whatsNew.v4012.1': "• Ein Video, das sich nicht tracken lässt, sagt dir das jetzt, statt es bei jedem Öffnen der App erneut zu versuchen.",
   'you.whatsNew.v4012.2': "• Verbesserte Stabilität.",

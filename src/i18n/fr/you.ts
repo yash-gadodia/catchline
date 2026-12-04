@@ -148,7 +148,8 @@ export const you: Strings<typeof en> = {
   'you.replayWelcome': "Revoir l'écran d'accueil",
   // REVIEW
   'you.whatsNew.version': "Catchline {version}",
-  'you.whatsNew.v4014.1': "• Améliorations de la stabilité.",
+  'you.whatsNew.v4014.1': "• Vidéo longue ? L'écran de découpe indique maintenant la durée du suivi, pour que vous puissiez garder seulement le mouvement.",
+  'you.whatsNew.v4014.2': "• Le suivi n'échoue plus si vous quittez l'app et revenez plusieurs fois.",
   'you.whatsNew.v4013.1': "• Correction d'un plantage lorsque vous quittez l'app pendant le suivi d'un mouvement.",
   'you.whatsNew.v4012.1': "• Une vidéo qui ne peut pas être suivie vous le dit désormais, au lieu de réessayer à chaque ouverture de l'app.",
   'you.whatsNew.v4012.2': "• Améliorations de la stabilité.",
