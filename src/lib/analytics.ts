@@ -47,7 +47,7 @@ export const EVENTS = {
   RATING_ASK_SHOWN: 'rating_ask_shown',
   // a world-class lift opened from the Learn tab
   LEARN_OPENED: 'learn_opened',
-  // the feedback ask: the sheet on the second lift's result (answered Good / Not great, or later), and the one
+  // the feedback ask: the sheet after a tracked lift's result (answered Good / Not great, or later), and the one
   // notification for a lifter who did not come back
   FEEDBACK_ASK_SHOWN: 'feedback_ask_shown',
   FEEDBACK_ASK_ANSWERED: 'feedback_ask_answered',

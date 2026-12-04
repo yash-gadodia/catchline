@@ -8,7 +8,9 @@ import { queueProblemReport } from '../../data/problemReports';
 import { canNotify } from '../notifications/nudges';
 import { claimSessionAsk } from './sessionAsk';
 
-// The feedback ask: after a lifter's second tracked lift (or the next one, when the rating ask already had that run),
+// The feedback ask: after a lifter's first tracked lift (the second until 04-12-2026: in three weeks the sheet opened
+// 18 times, since most new lifters track one lift in their first session; 4 of the 18 answered), or the next one
+// when the rating ask already had that run,
 // once they have looked at the result and are back on Lifts, a small sheet asks how Catchline is going. (Over the
 // result itself it was closed unanswered 12 times in 16: the lifter was there to look at the lift.) One tap answers (Good / Not great) and lands in problem_reports
 // at once; a line of their own words is optional after it. An answer or "Not now" spends the ask for good. Leaving
@@ -17,7 +19,7 @@ import { claimSessionAsk } from './sessionAsk';
 // not come back gets the question once as a quiet local notification, three days after a tracked lift.
 const DAY = 86400;
 export const FEEDBACK_AFTER_S = 3 * DAY;
-export const FEEDBACK_MIN_LIFTS = 2;
+export const FEEDBACK_MIN_LIFTS = 1;
 export const FEEDBACK_MAX_OFFERS = 3;
 export const FEEDBACK_ID = 'catchline-feedback-ask';
 export const FEEDBACK_CONTEXT = 'feedback';

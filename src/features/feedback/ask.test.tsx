@@ -30,9 +30,11 @@ beforeEach(() => {
 });
 
 describe('the feedback ask', () => {
-  it('is not offered on the first lift', () => {
-    expect(offerFeedback(1, 'l1')).toBe(false);
+  it('is not offered before a lift is tracked, and is on the first', () => {
+    expect(offerFeedback(0, 'l0')).toBe(false);
     expect(useFeedbackAsk.getState().open).toBe(false);
+    expect(offerFeedback(1, 'l1')).toBe(true);
+    expect(track).toHaveBeenCalledWith('feedback_ask_shown', { lifts: 1, offer: 1 });
   });
 
   it('is offered on the second lift; the notification stays until an answer, which ends both', () => {
