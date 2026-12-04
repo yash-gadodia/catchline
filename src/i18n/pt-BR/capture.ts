@@ -70,6 +70,8 @@ export const capture: Strings<typeof en> = {
   'capture.trim.pause': "Pausar",
   // REVIEW
   'capture.trim.long': "Vídeo longo. Corte só o levantamento e vai mais rápido.",
+  'capture.trim.estimateS': "Cerca de {n} s para rastrear.",
+  'capture.trim.estimateMin': "Cerca de {n} min para rastrear.",
   // REVIEW
   'capture.trim.tooLong': "Longo demais para rastrear. Corte para {max} s ou menos.",
   'capture.trim.tooShort': "Curto demais para rastrear. O vídeo precisa de pelo menos {min} s, com o levantamento inteiro.",

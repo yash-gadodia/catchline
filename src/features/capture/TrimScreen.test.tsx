@@ -53,11 +53,22 @@ beforeEach(() => {
 });
 
 describe('TrimScreen', () => {
+  it('says how long this trim takes to track, and for a long one that a tighter trim is faster', async () => {
+    const screen = await render(<TrimScreen clip={clip} units="kg" weight="" onWeight={jest.fn()} onCancel={jest.fn()} onTrack={jest.fn()} />);
+    expect(screen.getByTestId('trim-estimate')).toHaveTextContent('Takes about 20 s to track.');
+    expect(screen.queryByTestId('trim-problem')).toBeNull();
+    const long = { ...clip, durationS: 40, trim: { start: 0, end: 40 } };
+    const other = await render(<TrimScreen clip={long} units="kg" weight="" onWeight={jest.fn()} onCancel={jest.fn()} onTrack={jest.fn()} />);
+    expect(other.getByTestId('trim-estimate')).toHaveTextContent('Takes about 2.5 min to track.');
+    expect(other.getByTestId('trim-problem')).toHaveTextContent('Long clip. Trim to just the lift and it tracks faster.');
+  });
+
   it('says a clip is too short to track and holds Track back (#249)', async () => {
     const onTrack = jest.fn();
     const short = { ...clip, durationS: 1.2, trim: { start: 0, end: 1.2 } };
     const screen = await render(<TrimScreen clip={short} units="kg" weight="" onWeight={jest.fn()} onCancel={jest.fn()} onTrack={onTrack} />);
     expect(screen.getByTestId('trim-problem')).toHaveTextContent('Too short to track. A clip needs at least 1.5 s with the whole lift in it.');
+    expect(screen.queryByTestId('trim-estimate')).toBeNull();
     await act(async () => fireEvent.press(screen.getByTestId('trim-track')));
     expect(onTrack).not.toHaveBeenCalled();
   });

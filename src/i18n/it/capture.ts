@@ -57,6 +57,8 @@ export const capture: Strings<typeof en> = {
   'capture.trim.play': "Riproduci",
   'capture.trim.pause': "Pausa",
   'capture.trim.long': "Video lungo. Taglialo alla sola alzata e il tracciamento è più veloce.",
+  'capture.trim.estimateS': "Circa {n} s per il tracciamento.",
+  'capture.trim.estimateMin': "Circa {n} min per il tracciamento.",
   'capture.trim.tooLong': "Troppo lungo da tracciare. Taglialo a {max} s o meno.",
   'capture.trim.tooShort': "Troppo corto da tracciare. Servono almeno {min} s, con tutta l'alzata dentro.",
   'capture.trim.track': "Traccia",
