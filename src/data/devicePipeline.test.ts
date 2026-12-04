@@ -288,6 +288,33 @@ describe('analyseLoop', () => {
     expect(mockAnalyse).toHaveBeenCalledTimes(2);
   });
 
+  it('reruns the pass every time the lifter leaves during it, not only the first', async () => {
+    mockPlan.mockReturnValue({ windows: [], plates: [], tracks: [], follows: [], keyframes: [], misses: [] });
+    // away, the phone refuses the model its graphics work: no "Could not analyse on device" code on it
+    mockAnalyse.mockRejectedValueOnce(new Error('gpu work from the background')).mockRejectedValueOnce(new Error('gpu work from the background'));
+    appState.currentState = 'background';
+    const listeners: ((s: string) => void)[] = [];
+    (AppState.addEventListener as jest.Mock).mockImplementation((_: string, cb: (s: string) => void) => {
+      listeners.push(cb);
+      return { remove: jest.fn() };
+    });
+    const run = analyseLoop('file:///c.mp4', 'snatch', 'l', () => undefined);
+    await new Promise((r) => setImmediate(r));
+    listeners.forEach((l) => l('active'));
+    await new Promise((r) => setImmediate(r));
+    expect(mockAnalyse).toHaveBeenCalledTimes(2);
+    listeners.forEach((l) => l('active'));
+    const out = await run;
+    expect(mockAnalyse).toHaveBeenCalledTimes(3);
+    expect(out.tracePath).toBe('file:///cache/pose-coreml/trace.json.gz');
+  });
+
+  it('does not rerun the pass of a lift cancelled while the lifter was away', async () => {
+    mockAnalyse.mockRejectedValueOnce(INTERRUPTED);
+    await expect(analyseLoop('file:///c.mp4', 'snatch', 'l', () => undefined, () => true)).rejects.toThrow('cancelled');
+    expect(mockAnalyse).toHaveBeenCalledTimes(1);
+  });
+
   it('still fails a pass that broke for any other reason while the app was in front', async () => {
     mockAnalyse.mockRejectedValueOnce(new Error('Could not analyse on device: clip_unreadable: x'));
     await expect(analyseLoop('file:///c.mp4', 'snatch', 'l', () => undefined)).rejects.toThrow('clip_unreadable');
@@ -419,6 +446,16 @@ describe('startDeviceLift when the analysis fails', () => {
     expect(mockTrace).not.toHaveBeenCalled();
     expect(saveLocalLift).not.toHaveBeenCalled();
     expect(queueLiftSync).not.toHaveBeenCalled();
+    expect(usePipeline.getState().job).toMatchObject({ status: 'failed', error: 'cancelled' });
+  });
+
+  it('is a cancelled lift, not a failed one, when the pass it was left to finish breaks', async () => {
+    mockAnalyse.mockImplementationOnce(async () => {
+      cancelDeviceLift();
+      throw new Error('gpu work from the background');
+    });
+    await startDeviceLift(SUB);
+    expect(track).not.toHaveBeenCalledWith('analysis_failed', expect.anything());
     expect(usePipeline.getState().job).toMatchObject({ status: 'failed', error: 'cancelled' });
   });
 });
