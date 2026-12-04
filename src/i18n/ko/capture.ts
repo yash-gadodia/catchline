@@ -57,6 +57,8 @@ export const capture: Strings<typeof en> = {
   'capture.trim.play': "재생",
   'capture.trim.pause': "일시정지",
   'capture.trim.long': "긴 영상이에요. 리프트 부분만 남기면 트래킹이 빨라져요.",
+  'capture.trim.estimateS': "트래킹에 약 {n}초 걸려요.",
+  'capture.trim.estimateMin': "트래킹에 약 {n}분 걸려요.",
   'capture.trim.tooLong': "트래킹하기엔 너무 길어요. {max}초 이하로 잘라 주세요.",
   'capture.trim.tooShort': "트래킹하기엔 너무 짧아요. 리프트 전체가 담긴 {min}초 이상의 영상이 필요해요.",
   'capture.trim.track': "트래킹",

@@ -57,6 +57,8 @@ export const capture: Strings<typeof en> = {
   'capture.trim.play': "再生",
   'capture.trim.pause': "一時停止",
   'capture.trim.long': "長い動画です。リフトの部分だけにすると速くトラッキングできます。",
+  'capture.trim.estimateS': "トラッキングは約{n}秒かかります。",
+  'capture.trim.estimateMin': "トラッキングは約{n}分かかります。",
   'capture.trim.tooLong': "長すぎてトラッキングできません。{max}秒以下にトリミングしてください。",
   'capture.trim.tooShort': "短すぎてトラッキングできません。リフト全体が入った{min}秒以上の動画にしてください。",
   'capture.trim.track': "トラッキング",

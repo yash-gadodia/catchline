@@ -5,7 +5,7 @@ import { clock, isTooLong, reduce, type Session } from './session';
 import { bytesPerSecond, secondsLeft } from './storage';
 import { newClip } from './store';
 import { parseWeight, submitClip, toSubmission } from './submit';
-import { atLimit, clampToTrim, loopTime, moveHandle, playheadAt, thumbTimes, nudgeHandle, slideTrim, timeToX, trimClock, trimProblem, xToTime } from './trim';
+import { atLimit, clampToTrim, trackEstimate, loopTime, moveHandle, playheadAt, thumbTimes, nudgeHandle, slideTrim, timeToX, trimClock, trimProblem, xToTime } from './trim';
 
 jest.mock('expo-file-system', () => ({ File: jest.fn(), Paths: { availableDiskSpace: 0 } }));
 
@@ -96,6 +96,15 @@ describe('trim', () => {
     expect(nudgeHandle(t, 'end', -1, 8)).toEqual({ start: 1.4, end: 7.5 });
     expect(nudgeHandle({ start: 0, end: 8 }, 'start', -1, 8)).toEqual({ start: 0, end: 8 });
     expect(nudgeHandle({ start: 6.45, end: 8 }, 'start', 1, 8)).toEqual({ start: 6.5, end: 8 });
+  });
+
+  it('estimates the wait at four times the trim: to 10 s under a minute, to half a minute past it', () => {
+    expect(trackEstimate({ start: 1.4, end: 7.6 })).toEqual({ n: 20, unit: 's' });
+    expect(trackEstimate({ start: 0, end: 1.5 })).toEqual({ n: 10, unit: 's' });
+    expect(trackEstimate({ start: 0, end: 12 })).toEqual({ n: 50, unit: 's' });
+    expect(trackEstimate({ start: 0, end: 14 })).toEqual({ n: 1, unit: 'min' });
+    expect(trackEstimate({ start: 0, end: 25 })).toEqual({ n: 1.5, unit: 'min' });
+    expect(trackEstimate({ start: 5, end: 65 })).toEqual({ n: 4, unit: 'min' });
   });
 
   it('flags a trim longer than one lift, and one too long to analyse', () => {

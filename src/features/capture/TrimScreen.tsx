@@ -11,7 +11,7 @@ import type { Units } from '../onboarding/store';
 import { Header, Underlined, WeightField } from './hud';
 import type { Clip } from './store';
 import Trimmer from './Trimmer';
-import { MIN_TRIM_S, clampToTrim, trimProblem, type Trim } from './trim';
+import { MIN_TRIM_S, clampToTrim, trackEstimate, trimProblem, type Trim } from './trim';
 import { maxDurationS } from './compress';
 import { formatNumber, t } from '../../i18n';
 
@@ -40,6 +40,7 @@ export default function TrimScreen({
   const [previewH, setPreviewH] = useState(Math.min(Math.round(width * 1.08), 420));
   const thumbs = useClipThumbs(clip.uri, clip.durationS);
   const problem = trimProblem(trim);
+  const estimate = trackEstimate(trim);
 
   return (
     <KeyboardAvoidingView
@@ -87,8 +88,13 @@ export default function TrimScreen({
           }}
           onDrag={(handle, at) => setDrag(handle ? at : undefined)}
         />
+        {problem === 'too_long' || problem === 'too_short' ? null : (
+          <Text testID="trim-estimate" style={{ color: colors.text, ...type.callout, paddingTop: space.s3 }}>
+            {t(estimate.unit === 's' ? 'capture.trim.estimateS' : 'capture.trim.estimateMin', { n: formatNumber(estimate.n) })}
+          </Text>
+        )}
         {problem ? (
-          <Text testID="trim-problem" style={{ color: problem === 'long' ? colors.text2 : colors.flare, ...type.callout, paddingTop: space.s3 }}>
+          <Text testID="trim-problem" style={{ color: problem === 'long' ? colors.text2 : colors.flare, ...type.callout, paddingTop: problem === 'long' ? 0 : space.s3 }}>
             {problem === 'too_long'
               ? t('capture.trim.tooLong', { max: maxDurationS() })
               : problem === 'too_short'

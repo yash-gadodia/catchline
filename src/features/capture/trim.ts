@@ -41,6 +41,17 @@ export function trimProblem(trim: Trim, maxS: number = maxDurationS()): 'too_lon
   return len > LONG_FOR_ONE_LIFT_S ? 'long' : null;
 }
 
+// Tracking takes about four times the trim's length: the median of the tracks finished on 4.0.12 and 4.0.13
+// (04-12-2026: 9 s took 33 to 50 s, 22 s took 63 to 111 s; an iPhone 14 is slower). Said on the trim screen, where
+// the lifter still chooses: every lift cancelled that week was a long trim given up on at 11 to 14%.
+const TRACK_S_PER_TRIM_S = 4;
+
+// To the nearest 10 s under a minute, the nearest half minute past it.
+export function trackEstimate(trim: Trim): { n: number; unit: 's' | 'min' } {
+  const s = trimLength(trim) * TRACK_S_PER_TRIM_S;
+  return s < 55 ? { n: Math.max(10, Math.round(s / 10) * 10), unit: 's' } : { n: Math.round(s / 30) / 2, unit: 'min' };
+}
+
 export function trimLength(trim: Trim): number {
   return trim.end - trim.start;
 }

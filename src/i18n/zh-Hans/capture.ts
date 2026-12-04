@@ -57,6 +57,8 @@ export const capture: Strings<typeof en> = {
   'capture.trim.play': "播放",
   'capture.trim.pause': "暂停",
   'capture.trim.long': "视频较长。裁剪到只剩试举部分，追踪会更快。",
+  'capture.trim.estimateS': "追踪大约需要 {n} 秒。",
+  'capture.trim.estimateMin': "追踪大约需要 {n} 分钟。",
   'capture.trim.tooLong': "视频太长，无法追踪。请裁剪到 {max} 秒以内。",
   'capture.trim.tooShort': "视频太短，无法追踪。需要至少 {min} 秒，并包含完整的试举。",
   'capture.trim.track': "追踪",
