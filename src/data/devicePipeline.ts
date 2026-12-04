@@ -75,31 +75,33 @@ export type LoopResult = { analysis: unknown; body: Body | null; tracePath: stri
 // One native pass, with the app's time in the background allowed for. On iOS 26 the run
 // goes on after the lifter leaves (the banner's continued processing task) until the system
 // or the lifter ends it there: interrupted. Older iOS may end the model while the app is
-// away. Either way a pass that fails after that is run once more when the lifter comes back.
-async function pass(uri: string, plan: AnalysePlan | undefined, banner: AnalyseBanner): Promise<AnalyseResult> {
+// away. Either way a pass that fails while the app is away is run again when the lifter comes
+// back, however many times they leave (04-12-2026: the second time away failed the lift as
+// "unknown", for three lifters in two days). A lift cancelled meanwhile is not run again.
+async function pass(uri: string, plan: AnalysePlan | undefined, banner: AnalyseBanner, isCancelled: () => boolean): Promise<AnalyseResult> {
   const native = PoseCoreML;
   if (!native) throw new Error('no_native');
-  let away = false;
-  const sub = AppState.addEventListener('change', (s) => {
-    if (s !== 'active') away = true;
-  });
-  try {
+  for (;;) {
+    let away = AppState.currentState !== 'active';
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s !== 'active') away = true;
+    });
     try {
       return await native.analyseOnDevice(uri, NATIVE_MOVEMENT, plan, banner);
     } catch (e) {
       if (!away && nativeCode(e) !== INTERRUPTED) throw e;
-      await new Promise<void>((resolve) => {
-        if (AppState.currentState === 'active') return resolve();
-        const back = AppState.addEventListener('change', (s) => {
-          if (s !== 'active') return;
-          back.remove();
-          resolve();
-        });
-      });
-      return await native.analyseOnDevice(uri, NATIVE_MOVEMENT, plan, banner);
+    } finally {
+      sub.remove();
     }
-  } finally {
-    sub.remove();
+    await new Promise<void>((resolve) => {
+      if (AppState.currentState === 'active') return resolve();
+      const back = AppState.addEventListener('change', (s) => {
+        if (s !== 'active') return;
+        back.remove();
+        resolve();
+      });
+    });
+    if (isCancelled()) throw new Error('cancelled');
   }
 }
 
@@ -141,7 +143,7 @@ export async function analyseLoop(uri: string, movement: Movement, liftId: strin
     for (let i = 0; i < MAX_PASSES; i++) {
       const sub = native.addListener('onAnalyseProgress', (e) => onProgress(e.stage, PASS_STARTS[i] + e.fraction * PASS_WEIGHTS[i]));
       try {
-        result = await pass(uri, plan, { ...words, from: PASS_STARTS[i], to: PASS_STARTS[i] + PASS_WEIGHTS[i] });
+        result = await pass(uri, plan, { ...words, from: PASS_STARTS[i], to: PASS_STARTS[i] + PASS_WEIGHTS[i] }, isCancelled);
       } finally {
         sub.remove();
       }
@@ -362,8 +364,9 @@ async function runDeviceLift(item: PendingLift): Promise<void> {
     }
     void notifyLiftReady(liftId, !!local.failure);
   } catch (e) {
-    const code = e instanceof ClipTooLongError ? 'clip_too_long' : nativeCode(e);
-    // the lifter's own Cancel already sends track_cancelled: counted here too, it read as a tracking failure
+    // the lifter's own Cancel already sends track_cancelled: counted here too, it read as a tracking failure,
+    // and so did whatever its last pass broke on afterwards
+    const code = cancelledRun === liftId ? 'cancelled' : e instanceof ClipTooLongError ? 'clip_too_long' : nativeCode(e);
     if (code !== 'cancelled') track(EVENTS.ANALYSIS_FAILED, { movement: sub.movement, code });
     if (e instanceof ClipTooLongError) patch({ status: 'failed', error: 'clip_too_long', maxS: e.maxS });
     else if (code === 'cancelled' || code === MODELS_UNAVAILABLE) patch({ status: 'failed', error: code });
