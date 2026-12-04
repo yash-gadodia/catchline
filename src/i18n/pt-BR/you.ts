@@ -148,7 +148,8 @@ export const you: Strings<typeof en> = {
   'you.replayWelcome': "Ver as boas-vindas de novo",
   // REVIEW
   'you.whatsNew.version': "Catchline {version}",
-  'you.whatsNew.v4014.1': "• Melhorias de estabilidade.",
+  'you.whatsNew.v4014.1': "• Vídeo longo? A tela de corte agora mostra quanto tempo o rastreamento vai levar, para você cortar só o levantamento.",
+  'you.whatsNew.v4014.2': "• O rastreamento não falha mais se você sair do app e voltar mais de uma vez.",
   'you.whatsNew.v4013.1': "• Corrigido um fechamento inesperado ao sair do app enquanto um levantamento é rastreado.",
   'you.whatsNew.v4012.1': "• Um vídeo que não pode ser rastreado agora avisa você, em vez de tentar de novo toda vez que você abre o app.",
   'you.whatsNew.v4012.2': "• Melhorias de estabilidade.",
